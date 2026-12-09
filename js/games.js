@@ -58,4 +58,19 @@ A pak je tady Jenny. Moje mladší sestřička – a moje nejlepší kamarádka.
 Často mezi sebou vtipkujeme, že nebýt sestry, asi bychom se kvůli všem těm odlišnostem nesnášely.
 `,
   },
+
+  // Tajenka z písmen: HLEDEJ U DIGESTOŘE
+  'vanoce': {
+    title: 'Vánoce',
+    solved: 'Složte zvýrazněná písmena dohromady',
+    text: `
+Stockholm, elegantní a živé [h]lavní město Švédska, je od ruchu pařížského Gare du Nord sice da[l]eko, avšak řada rychlých spojů přes Dánsko, Německo a B[e]lgii cestování mezi Švé[d]skem a Francií usnadňuje.
+
+Na opačném konci této osy leží Barc[e]lona, která je francouzskému hlavnímu městu geograficky blíže – a cítí se [j]eště blíž díky přímému spojení vlaky TGV, které [u]rychlují trasu cestujícím z Paříže na jih směrem ke Středozemnímu moři i do Katalánska a jeho hlavního města.
+
+Dejte si však pozor, abyste příliš nespěchali jen proto, že to lze – tak velká cesta po Evropě by se měla o[d]víjet pomalu a vlaky na této trase lákají cestující s dostatkem času, aby zpomalili a v méně uspěchaném tempu nasával[i] atmosféru skvělých měst, ohromných lesů, velkých řek a obrovských horských pásem. Tři města – Kodaň, Hamburk a Brémy – se nacházejí relativně blízko Stockholmu a představují to nejlepší ze severoevropského života, navíc je zde ještě i dlouhý seznam neodolatelných vedlejších výletů, které vás zdrží při průjezdu Nizozemskem a Bel[g]ií a vedle světově proslulých destinací, jako jsou například Amst[e]rdam a Bruggy, vás zavedou i do nečekaných, méně známých mí[s]t.
+
+Když se konečně dos[t]anete do Paříže, nabízí se více tras spojujících toto město s jihem Francie a Středozemním mořem, přičemž lze využít jak vysokorychlostní, tak pomalejší vlaky. Na některých trasách je tolik zajímavostí, že dělat jednu poznávací zastávku za druhou je téměř p[o]vinností. Za zvážení zejména stojí odklonit se od hlavního směru trasy a zamířit na jih k Pyrenejím p[ř]es Toulouse a další zajímavé body na trase. Starobylými vesnicemi a ještě staršími horami zde vede stará evropská změť železnic s různými průjezdnými průřezy, kde se vozy kodrcají po prastarých kol[e]jích.
+`,
+  },
 };
