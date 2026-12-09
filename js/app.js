@@ -125,15 +125,17 @@ function selectGame(name) {
   url.searchParams.set('hra', normalizeName(name));
   history.replaceState(null, '', url);
   show('capture');
+  // Čtečka textu se záměrně NEnačítá předem: zabírá hodně paměti a telefon by
+  // pak při otevření fotoaparátu mohl prohlížeč na pozadí ukončit.
+}
 
-  // Jazyková data (~ několik MB) se stahují už teď, zatímco hráč fotí.
-  $('lang-status').textContent = 'Připravuji čtečku textu…';
-  onProgress = m => {
-    if (m.status && m.status.includes('loading')) $('lang-status').textContent = 'Připravuji čtečku textu…';
-  };
-  getWorker()
-    .then(() => { $('lang-status').textContent = ''; })
-    .catch(err => { $('lang-status').textContent = err.message; });
+/** Uvolní čtečku textu z paměti (před dalším focením). */
+async function releaseWorker() {
+  const p = workerPromise;
+  workerPromise = null;
+  if (p) {
+    try { await (await p).terminate(); } catch { /* nevadí */ }
+  }
 }
 
 async function handlePhoto(file) {
@@ -186,6 +188,8 @@ async function handlePhoto(file) {
     show('result');
     msg.className = 'message fail';
     msg.textContent = `Něco se pokazilo: ${err.message || err}`;
+  } finally {
+    releaseWorker();
   }
 }
 
@@ -196,12 +200,27 @@ $('game-form').addEventListener('submit', e => {
   selectGame($('game-name').value);
 });
 
+// Příznak „právě se fotí“ přežije restart stránky (sessionStorage patří kartě).
+// Když ho najdeme při načtení, telefon během focení prohlížeč ukončil.
+const CAMERA_FLAG = 'tajenka-camera-open';
+const cameraWasKilled = sessionStorage.getItem(CAMERA_FLAG) === '1';
+sessionStorage.removeItem(CAMERA_FLAG);
+
 for (const id of ['photo-camera', 'photo-gallery', 'photo-retry']) {
-  $(id).addEventListener('change', e => {
+  const input = $(id);
+  if (input.hasAttribute('capture')) {
+    input.addEventListener('click', () => {
+      sessionStorage.setItem(CAMERA_FLAG, '1');
+      releaseWorker();
+    });
+  }
+  input.addEventListener('change', e => {
+    sessionStorage.removeItem(CAMERA_FLAG);
     const file = e.target.files[0];
     e.target.value = '';   // aby šla stejná fotka vybrat znovu
     handlePhoto(file);
   });
+  input.addEventListener('cancel', () => sessionStorage.removeItem(CAMERA_FLAG));
 }
 
 document.querySelectorAll('[data-action="change-game"]').forEach(b =>
@@ -216,6 +235,11 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
 if (params.get('hra')) {
   $('game-name').value = params.get('hra');
   selectGame(params.get('hra'));
+  if (cameraWasKilled && game) {
+    $('lang-status').textContent =
+      'Telefon během focení zavřel prohlížeč a fotka se ztratila. Zkuste to znovu, ' +
+      'případně stránku nejdřív vyfoťte běžným fotoaparátem a pak ji vyberte z galerie.';
+  }
 } else {
   show('start');
 }
