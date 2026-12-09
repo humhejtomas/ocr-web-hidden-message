@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>Tajenka – testy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2em; }
+    .pass { color: #157f3b; } .fail { color: #b42318; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Testy porovnávání textu</h1>
+  <ul id="out"></ul>
+  <script type="module">
+    import { parseGameText, matchGame, normalizeName, normChar } from './js/matcher.js';
+    import { GAMES } from './js/games.js';
+
+    const out = document.getElementById('out');
+    let failed = 0;
+    function test(name, fn) {
+      const li = document.createElement('li');
+      try { fn(); li.className = 'pass'; li.textContent = '✓ ' + name; }
+      catch (e) { failed++; li.className = 'fail'; li.textContent = '✗ ' + name + ': ' + e.message; console.error(e); }
+      out.appendChild(li);
+    }
+    function eq(a, b, msg = '') {
+      if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg} čekáno ${JSON.stringify(b)}, je ${JSON.stringify(a)}`);
+    }
+    function assert(c, msg) { if (!c) throw new Error(msg); }
+
+    /** Vyrobí falešný výstup OCR: slova po řádcích, každý znak 10 px široký. */
+    function fakeOcr(text, { mutate = w => w, perLine = 8 } = {}) {
+      const words = text.replace(/[[\]]/g, '').split(/\s+/).filter(Boolean).map(mutate).filter(Boolean);
+      return words.map((w, i) => {
+        const line = Math.floor(i / perLine), col = i % perLine;
+        const x = col * 120, y = line * 30;
+        const symbols = [...w].map((ch, k) => ({ text: ch, bbox: { x0: x + k * 10, y0: y, x1: x + k * 10 + 10, y1: y + 20 } }));
+        return { text: w, bbox: { x0: x, y0: y, x1: x + w.length * 10, y1: y + 20 }, symbols };
+      });
+    }
+
+    test('normalizace názvu', () => {
+      eq(normalizeName('  Jarní Výlet '), 'jarni-vylet');
+      eq(normChar('Č'), 'c');
+      eq(normChar('„'), '');
+    });
+
+    test('parsování značek', () => {
+      const t = parseGameText('Ahoj [světe], ve[l]ký [dvě slova] konec.');
+      eq(t.map(x => x.norm), ['ahoj', 'svete', 'velky', 'dve', 'slova', 'konec']);
+      eq(t[1].marks.every(Boolean), true, 'celé slovo');
+      eq(t[2].marks, [false, false, true, false, false], 'písmeno');
+      eq(t[3].hasMark && t[4].hasMark, true, 'přes dvě slova');
+      eq(t[5].hasMark, false);
+    });
+
+    test('dokonalé OCR → všechna slova tajenky nalezena', () => {
+      const text = GAMES['jarni-vylet'].text;
+      const r = matchGame(text, fakeOcr(text));
+      assert(r.ok, 'stránka nerozpoznána');
+      eq(r.coverage, 1);
+      eq(r.missing, []);
+      eq(r.highlights.length, 4);
+    });
+
+    test('písmena tajenky mají šířku jednoho znaku', () => {
+      const text = GAMES['dedeckuv-pribeh'].text;
+      const r = matchGame(text, fakeOcr(text));
+      assert(r.ok, 'stránka nerozpoznána');
+      eq(r.highlights.length, 4);
+      for (const h of r.highlights) {
+        eq(h.rects.length, 1);
+        eq(h.rects[0].x1 - h.rects[0].x0, 10, 'šířka');
+      }
+    });
+
+    test('OCR s chybami a bez diakritiky stále projde', () => {
+      const text = GAMES['jarni-vylet'].text;
+      let n = 0;
+      const noisy = fakeOcr(text, {
+        mutate: w => {
+          n++;
+          w = w.normalize('NFD').replace(/[̀-ͯ]/g, '');
+          if (n % 3 === 0 && w.length > 4) w = w.slice(0, 2) + 'rn' + w.slice(3); // m → rn apod.
+          if (n % 11 === 0) return null;                                          // vypadlé slovo
+          return w;
+        },
+      });
+      const r = matchGame(text, noisy);
+      assert(r.ok, `nerozpoznáno, shoda ${r.coverage}`);
+      eq(r.missing, []);
+    });
+
+    test('jiná stránka je odmítnuta', () => {
+      const r = matchGame(GAMES['jarni-vylet'].text, fakeOcr(GAMES['dedeckuv-pribeh'].text));
+      assert(!r.ok, `přijato se shodou ${r.coverage}`);
+    });
+
+    test('text navíc kolem stránky (záhlaví, číslo strany) nevadí', () => {
+      const text = GAMES['dedeckuv-pribeh'].text;
+      const r = matchGame(text, fakeOcr('KAPITOLA 3 ' + text + ' 42'));
+      assert(r.ok); eq(r.missing, []);
+    });
+
+    test('slovo rozdělené spojovníkem na konci řádku', () => {
+      const text = 'Jedna dva tři [dobrodružství] pět šest sedm osm devět deset';
+      const ocr = fakeOcr('Jedna dva tři dobro-', { perLine: 4 })
+        .concat(fakeOcr('x x x x družství pět šest sedm osm devět deset', { perLine: 4 }).slice(4)
+          .map(w => ({ ...w, bbox: { ...w.bbox, y0: w.bbox.y0 + 30, y1: w.bbox.y1 + 30 },
+                       symbols: w.symbols.map(s => ({ ...s, bbox: { ...s.bbox, y0: s.bbox.y0 + 30, y1: s.bbox.y1 + 30 } })) })));
+      const r = matchGame(text, ocr);
+      assert(r.ok, `shoda ${r.coverage}`);
+      eq(r.missing, []);
+      eq(r.highlights[0].rects.length, 2, 'dva obdélníky na dvou řádcích');
+    });
+
+    test('slovo tajenky nečitelné → doplní se podle sousedů', () => {
+      const text = GAMES['jarni-vylet'].text;
+      const r = matchGame(text, fakeOcr(text, { mutate: w => w === 'starou' ? 'xqzv' : w }));
+      assert(r.ok);
+      eq(r.missing, []);
+      eq(r.highlights.length, 4);
+    });
+
+    const summary = document.createElement('h2');
+    summary.textContent = failed ? `Selhalo: ${failed}` : 'Vše v pořádku';
+    summary.className = failed ? 'fail' : 'pass';
+    document.body.appendChild(summary);
+  </script>
+</body>
+</html>

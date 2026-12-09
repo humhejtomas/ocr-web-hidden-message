@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2a44">
+  <title>Tajenka</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tajenka</h1>
+    </header>
+
+    <!-- 1. Zadání názvu hry -->
+    <section id="screen-start" class="screen">
+      <p>Zadejte název hry, kterou chcete hrát.</p>
+      <form id="game-form" autocomplete="off">
+        <input id="game-name" type="text" placeholder="Název hry" required
+               autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="submit" class="primary">Pokračovat</button>
+      </form>
+      <p id="start-error" class="error" hidden></p>
+    </section>
+
+    <!-- 2. Vyfocení -->
+    <section id="screen-capture" class="screen" hidden>
+      <h2 id="game-title"></h2>
+      <p>Najděte stránku s textem a vyfoťte ji. Foťte rovně shora, ať je
+         celý text ostrý a dobře osvětlený.</p>
+      <label class="button primary">
+        📷 Vyfotit stránku
+        <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="button">
+        Vybrat z galerie
+        <input id="photo-gallery" type="file" accept="image/*" hidden>
+      </label>
+      <p id="lang-status" class="hint"></p>
+      <button type="button" class="link" data-action="change-game">Změnit hru</button>
+    </section>
+
+    <!-- 3. Zpracování -->
+    <section id="screen-processing" class="screen" hidden>
+      <p id="progress-label">Čtu text…</p>
+      <progress id="progress" max="1" value="0"></progress>
+    </section>
+
+    <!-- 4. Výsledek -->
+    <section id="screen-result" class="screen" hidden>
+      <p id="result-message" class="message"></p>
+      <div id="photo-wrap" class="photo-wrap">
+        <canvas id="photo-canvas"></canvas>
+        <canvas id="marker-canvas"></canvas>
+      </div>
+      <label class="button primary">
+        📷 Vyfotit znovu
+        <input id="photo-retry" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <button type="button" class="link" data-action="change-game">Změnit hru</button>
+      <details id="debug" hidden>
+        <summary>Podrobnosti rozpoznání</summary>
+        <pre id="debug-text"></pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

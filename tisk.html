@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tajenka – tisk stránky</title>
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; max-width: 16cm; margin: 2cm auto; padding: 0 1cm; }
+    p { font-size: 13pt; line-height: 1.6; text-align: justify; hyphens: none; }
+    nav { font-family: system-ui, sans-serif; margin-bottom: 2em; }
+    @media print { nav { display: none; } body { margin: 0 auto; } }
+  </style>
+</head>
+<body>
+  <nav id="nav"></nav>
+  <p id="text"></p>
+  <script type="module">
+    import { GAMES } from './js/games.js';
+    import { plainText, normalizeName } from './js/matcher.js';
+
+    const key = new URLSearchParams(location.search).get('hra');
+    const entry = Object.entries(GAMES).find(([k]) => normalizeName(k) === normalizeName(key || ''));
+    const nav = document.getElementById('nav');
+    if (entry) {
+      document.getElementById('text').textContent = plainText(entry[1].text).trim().replace(/\s+/g, ' ');
+      nav.innerHTML = '<button onclick="print()">Vytisknout</button> <a href="tisk.html">← seznam her</a>';
+    } else {
+      nav.innerHTML = '<p>Vyberte hru k vytištění:</p><ul>' + Object.entries(GAMES)
+        .map(([k, g]) => `<li><a href="?hra=${encodeURIComponent(normalizeName(k))}">${g.title}</a></li>`).join('') + '</ul>';
+    }
+  </script>
+</body>
+</html>
