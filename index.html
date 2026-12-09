@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2a44">
   <title>Tajenka</title>
   <link rel="stylesheet" href="css/style.css">
@@ -31,16 +31,34 @@
       <h2 id="game-title"></h2>
       <p>Najděte stránku s textem a vyfoťte ji. Foťte rovně shora, ať je
          celý text ostrý a dobře osvětlený.</p>
-      <label class="button primary">
-        📷 Vyfotit stránku
-        <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
-      </label>
+      <button type="button" class="primary" data-action="open-camera">📷 Vyfotit stránku</button>
       <label class="button">
         Vybrat z galerie
         <input id="photo-gallery" type="file" accept="image/*" hidden>
       </label>
+      <!-- Záloha, když prohlížeč nepodporuje fotoaparát ve stránce (např. bez HTTPS) -->
+      <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
       <p id="lang-status" class="hint"></p>
       <button type="button" class="link" data-action="change-game">Změnit hru</button>
+    </section>
+
+    <!-- 2b. Fotoaparát ve stránce -->
+    <section id="screen-camera" class="screen camera" hidden>
+      <video id="camera-video" playsinline muted autoplay></video>
+      <div class="camera-frame" aria-hidden="true"></div>
+      <p class="camera-hint">Celou stránku umístěte do rámečku a držte telefon rovně</p>
+      <div id="camera-error" class="camera-error" hidden>
+        <p id="camera-error-text"></p>
+        <label class="button primary">
+          Použít fotoaparát telefonu
+          <input id="photo-fallback" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+      </div>
+      <div class="camera-controls">
+        <button type="button" class="camera-btn" data-action="close-camera">Zpět</button>
+        <button type="button" id="shutter" class="shutter" aria-label="Vyfotit"></button>
+        <button type="button" id="torch" class="camera-btn" aria-label="Světlo" hidden>💡</button>
+      </div>
     </section>
 
     <!-- 3. Zpracování -->
@@ -56,10 +74,7 @@
         <canvas id="photo-canvas"></canvas>
         <canvas id="marker-canvas"></canvas>
       </div>
-      <label class="button primary">
-        📷 Vyfotit znovu
-        <input id="photo-retry" type="file" accept="image/*" capture="environment" hidden>
-      </label>
+      <button type="button" class="primary" data-action="open-camera">📷 Vyfotit znovu</button>
       <button type="button" class="link" data-action="change-game">Změnit hru</button>
       <details id="debug" hidden>
         <summary>Podrobnosti rozpoznání</summary>

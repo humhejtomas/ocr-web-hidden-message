@@ -6,7 +6,7 @@ const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 
 const $ = id => document.getElementById(id);
-const screens = ['start', 'capture', 'processing', 'result'];
+const screens = ['start', 'capture', 'camera', 'processing', 'result'];
 
 let game = null;
 let workerPromise = null;
@@ -60,12 +60,114 @@ function loadImage(file) {
   });
 }
 
-function drawToCanvas(img, canvas) {
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-  canvas.width = Math.round(img.naturalWidth * scale);
-  canvas.height = Math.round(img.naturalHeight * scale);
-  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+/** Nakreslí obrázek nebo snímek z videa do plátna, příliš velký zmenší. */
+function drawToCanvas(source, width, height, canvas) {
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(width, height));
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
 }
+
+// ---------- Fotoaparát ve stránce ----------
+
+let stream = null;
+
+const cameraSupported = () => !!(window.isSecureContext && navigator.mediaDevices?.getUserMedia);
+
+/** Otevře fotoaparát. Volá se přímo z kliknutí (kvůli záložnímu <input>). */
+function openCamera() {
+  releaseWorker();
+  if (!cameraSupported()) {
+    // Bez HTTPS nebo ve starém prohlížeči: systémová aplikace fotoaparátu.
+    $('photo-camera').click();
+    return;
+  }
+  $('camera-error').hidden = true;
+  $('shutter').disabled = true;
+  show('camera');
+  startStream();
+}
+
+async function startStream() {
+  stopStream();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        // Co nejvyšší rozlišení – malé písmo potřebuje hodně pixelů.
+        width: { ideal: 3840 },
+        height: { ideal: 2160 },
+      },
+    });
+    if ($('screen-camera').hidden) { stopStream(); return; }   // mezitím zavřeno
+    const video = $('camera-video');
+    video.srcObject = stream;
+    await video.play();
+    $('shutter').disabled = false;
+    setupTrackFeatures(stream.getVideoTracks()[0]);
+  } catch (err) {
+    console.error(err);
+    stopStream();
+    showCameraError(err);
+  }
+}
+
+function setupTrackFeatures(track) {
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  if (caps.focusMode && caps.focusMode.includes('continuous')) {
+    track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+  }
+  const torch = $('torch');
+  torch.hidden = !caps.torch;
+  torch.classList.remove('on');
+}
+
+function stopStream() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('camera-video').srcObject = null;
+}
+
+function showCameraError(err) {
+  const name = err && err.name;
+  $('camera-error-text').textContent =
+    name === 'NotAllowedError' ? 'Přístup k fotoaparátu není povolený. Povolte ho v nastavení prohlížeče (ikona vedle adresy stránky), nebo použijte fotoaparát telefonu.'
+    : name === 'NotFoundError' ? 'Nenašel jsem žádný fotoaparát.'
+    : name === 'NotReadableError' ? 'Fotoaparát právě používá jiná aplikace. Zavřete ji a zkuste to znovu.'
+    : 'Fotoaparát se nepodařilo spustit.';
+  $('camera-error').hidden = false;
+}
+
+function closeCamera() {
+  stopStream();
+  show(game ? 'capture' : 'start');
+}
+
+function takePicture() {
+  const video = $('camera-video');
+  if (!stream || !video.videoWidth) return;
+  drawToCanvas(video, video.videoWidth, video.videoHeight, $('photo-canvas'));
+  stopStream();
+  processPhoto();
+}
+
+async function toggleTorch() {
+  const track = stream && stream.getVideoTracks()[0];
+  if (!track) return;
+  const on = !$('torch').classList.contains('on');
+  try {
+    await track.applyConstraints({ advanced: [{ torch: on }] });
+    $('torch').classList.toggle('on', on);
+  } catch { /* světlo nejde zapnout */ }
+}
+
+// Při přepnutí do jiné aplikace kameru uvolnit, po návratu znovu spustit.
+document.addEventListener('visibilitychange', () => {
+  if ($('screen-camera').hidden) return;
+  if (document.hidden) stopStream();
+  else if ($('camera-error').hidden) startStream();
+});
 
 // ---------- Zvýrazňovač ----------
 
@@ -86,7 +188,10 @@ function markerPath(ctx, r, progress) {
   ctx.closePath();
 }
 
+let animationRun = 0;
+
 function animateHighlights(canvas, rects) {
+  const run = ++animationRun;   // novější fotka ukončí starou animaci
   const ctx = canvas.getContext('2d');
   const DURATION = 350;
   ctx.fillStyle = 'rgba(255, 230, 0, 0.75)';
@@ -95,7 +200,7 @@ function animateHighlights(canvas, rects) {
   const done = [];
 
   const frame = t => {
-    if (i >= rects.length) return;
+    if (i >= rects.length || run !== animationRun) return;
     if (start === null) start = t;
     const p = Math.min(1, (t - start) / DURATION);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -138,8 +243,23 @@ async function releaseWorker() {
   }
 }
 
+/** Fotka ze souboru (galerie nebo systémový fotoaparát). */
 async function handlePhoto(file) {
   if (!file) return;
+  try {
+    const img = await loadImage(file);
+    drawToCanvas(img, img.naturalWidth, img.naturalHeight, $('photo-canvas'));
+  } catch (err) {
+    show('result');
+    $('result-message').className = 'message fail';
+    $('result-message').textContent = err.message;
+    return;
+  }
+  processPhoto();
+}
+
+/** Přečte text z fotky v plátně #photo-canvas a zvýrazní tajenku. */
+async function processPhoto() {
   show('processing');
   $('progress').value = 0;
   $('progress-label').textContent = 'Připravuji čtečku textu…';
@@ -154,9 +274,8 @@ async function handlePhoto(file) {
   const marker = $('marker-canvas');
   const msg = $('result-message');
 
+  animationRun++;
   try {
-    const img = await loadImage(file);
-    drawToCanvas(img, photo);
     marker.width = photo.width;
     marker.height = photo.height;
     marker.getContext('2d').clearRect(0, 0, marker.width, marker.height);
@@ -206,7 +325,12 @@ const CAMERA_FLAG = 'tajenka-camera-open';
 const cameraWasKilled = sessionStorage.getItem(CAMERA_FLAG) === '1';
 sessionStorage.removeItem(CAMERA_FLAG);
 
-for (const id of ['photo-camera', 'photo-gallery', 'photo-retry']) {
+document.querySelectorAll('[data-action="open-camera"]').forEach(b => b.addEventListener('click', openCamera));
+document.querySelector('[data-action="close-camera"]').addEventListener('click', closeCamera);
+$('shutter').addEventListener('click', takePicture);
+$('torch').addEventListener('click', toggleTorch);
+
+for (const id of ['photo-camera', 'photo-gallery', 'photo-fallback']) {
   const input = $(id);
   if (input.hasAttribute('capture')) {
     input.addEventListener('click', () => {
