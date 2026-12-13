@@ -46,7 +46,7 @@ Po pár minutách uchazeč prohlásí: „Ten muž má jen j[ed]no ucho.“
 
 Druhý kandidát dostává st[ej]ný snímek se stejnou otázkou. „Ten muž má jen jedno ucho,“ prohlásí po ch[v]íli.
 
-„To je fotka z [pr]ofilu!“ rozzuří se policista [a] i jeho vyhodí.
+„To je fotka z [pr]ofilu!“ rozzuří se policist[a] a i jeho vyhodí.
 
 Třetí kandidát si několik minut prohlíží fotku a pak odpoví: „Ten muž má kontaktní [č]očky.“
 
