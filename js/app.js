@@ -220,7 +220,7 @@ function setTheme(theme) {
   if (theme) document.body.dataset.theme = theme;
   else delete document.body.dataset.theme;
   // barva lišty prohlížeče na mobilu
-  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b' };
+  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b', kuzlatko: '#bfe3f7' };
   document.querySelector('meta[name="theme-color"]').content = barCol[theme] || '#1a1816';
 }
 
@@ -237,6 +237,8 @@ function selectGame(name) {
   setTheme(g.theme);
   $('start-error').hidden = true;
   $('game-title').textContent = g.title;
+  $('game-hint-text').textContent = g.hint || '';
+  $('game-hint').hidden = !g.hint;
   const url = new URL(location.href);
   url.searchParams.set('hra', normalizeName(name));
   history.replaceState(null, '', url);

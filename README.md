@@ -37,6 +37,7 @@ V [js/games.js](js/games.js) přidejte položku. Tajenku označte hranatými zá
   solved: 'Přečtěte zvýrazněná slova.',   // nepovinné
   minCoverage: 0.5,                        // nepovinné
   theme: 'vanoce',                         // nepovinné – vlastní vzhled (css/style.css)
+  hint: 'Název knihy. Strana 12',          // nepovinné – kde hledat
   text: `
     Celý text stránky, [slovo] se zvýrazní celé,
     ve slově s[l]ovo jen jedno písmeno, [dvě slova] obě.
