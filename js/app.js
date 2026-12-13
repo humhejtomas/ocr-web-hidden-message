@@ -215,15 +215,26 @@ function animateHighlights(canvas, rects) {
 
 // ---------- Tok hry ----------
 
+/** Přepne vizuální motiv (viz body[data-theme] v css/style.css). */
+function setTheme(theme) {
+  if (theme) document.body.dataset.theme = theme;
+  else delete document.body.dataset.theme;
+  // barva lišty prohlížeče na mobilu
+  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b' };
+  document.querySelector('meta[name="theme-color"]').content = barCol[theme] || '#1a1816';
+}
+
 function selectGame(name) {
   const g = gamesByName.get(normalizeName(name));
   if (!g) {
-    $('start-error').textContent = 'Hru s tímto názvem neznám. Zkontrolujte, jak je napsaný.';
+    $('start-error').textContent = 'Takový případ v archivu nemáme. Zkontroluj krycí název.';
     $('start-error').hidden = false;
+    setTheme(null);
     show('start');
     return;
   }
   game = g;
+  setTheme(g.theme);
   $('start-error').hidden = true;
   $('game-title').textContent = g.title;
   const url = new URL(location.href);
@@ -352,10 +363,14 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
     const url = new URL(location.href);
     url.searchParams.delete('hra');
     history.replaceState(null, '', url);
+    setTheme(null);
+    game = null;
+    $('game-name').value = '';        // dříve zadaný název smazat
+    $('start-error').hidden = true;
     show('start');
   }));
 
-// Přímý odkaz na hru, např. z QR kódu: ?hra=jarni-vylet
+// Přímý odkaz na hru, např. z QR kódu: ?hra=vanoce
 if (params.get('hra')) {
   $('game-name').value = params.get('hra');
   selectGame(params.get('hra'));

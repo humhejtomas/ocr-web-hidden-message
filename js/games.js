@@ -1,5 +1,5 @@
 // Definice her. Klíč je název hry, který hráč zadá (na velikosti písmen,
-// diakritice a mezerách nezáleží: „Jarní výlet“ = „jarni-vylet“).
+// diakritice a mezerách nezáleží: „Pižďuch“ = „pizduch“).
 //
 // text:        celá stránka textu tak, jak je vytištěná.
 //              Tajenku označte hranatými závorkami:
@@ -10,79 +10,49 @@
 // minCoverage: (nepovinné) jaký podíl textu musí OCR poznat, aby byla
 //              stránka uznána. Výchozí 0.5 = 50 %.
 // solved:      (nepovinné) zpráva zobrazená po odhalení tajenky.
+// theme:       (nepovinné) vizuální motiv hry, např. 'vanoce' (viz css/style.css).
+//              Bez něj se použije výchozí detektivní vzhled.
 
 export const GAMES = {
-  'jarni-vylet': {
-    title: 'Jarní výlet',
-    solved: 'Přečtěte zvýrazněná slova popořadě.',
-    text: `
-Bylo krásné jarní ráno a celá třída se chystala na výlet do hor. Paní
-učitelka nám rozdala mapy a řekla: „[Hledej] cestu sám, ale drž se
-skupiny.“ Šli jsme přes louku, kolem rybníka a potom dlouho lesem.
-U kapličky [pod] kopcem jsme si dali svačinu a chvíli odpočívali.
-Nedaleko stála chalupa se [starou] doškovou střechou a před ní rostl
-mohutný strom. Pod tou [lípou] prý kdysi odpočíval sám král, když
-projížděl krajem se svou družinou. Petr tvrdil, že je to jen pověst,
-ale Jana se nedala přesvědčit a celou cestu zpátky vymýšlela, co
-všechno tu král asi zažil. Domů jsme se vrátili unavení, ale šťastní.
-`,
-  },
-
-  'dedeckuv-pribeh': {
-    title: 'Dědečkův příběh',
-    solved: 'Složte zvýrazněná písmena dohromady.',
-    text: `
-[K]aždý večer sedával dědeček na lavičce před domem a díval se, jak
-slunce zapadá za kopce. Rád nám vyprávěl o ve[l]kých dobrodružstvích,
-která zažil jako mladý námořník. Nejraději jsme poslouchali příběh
-o ostrově, kde prý zakopal truhlu plnou zlata. Nikdo nevěděl, jestli
-je to pravda. Babička se vždycky jen usmála a řekla, že dědeček má
-bujnou fantazii. Jednou nám ale tiše prozradil, že mapa k pokladu je
-ukrytá v b[í]lé krabici na půdě a že až přijde ten správný [č]as,
-ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
-`,
-  },
-
-  'kniha': {
-    title: 'Kniha',
-    solved: 'Přečtěte zvýrazněná slova',
-    text: `
-Někdy si říkám, jestli jsou lidé jediní živí tvorové, kteří se někdy uvnitř cítí prázdní.
-
-Nechápu, jak moje tělo může být plné věcí, kterých těla plná bývají – kostí a svalů a krve a orgánů –, a přitom mi hrudník někdy připadá tak prázdný. Jako by mi někdo křičel do pusy a ten zvuk se ve mně rozléhal s ozvěnou.
-
-Už jsem se tak cítila pár týdnů. Doufala jsem, že to přejde, protože mi začínalo dělat starosti, co vlastně tu prázdnotu vyvolává. [Mám] bezvadného přítele, se kterým chodím už dva roky. Když nepočítám občasné výstřelky v důsledku pubertální nezralosti (obvykle vyvolané alkoholem), je Chris ten nejlepší kluk, jakého si holka může přát. Zábavný, atraktivní, miluje svou mámu, má životní [cíle]. Nechápu, jak by mohl mít s tou mou prázdnotou něco společného.
-
-A pak je tady Jenny. Moje mladší sestřička – a moje nejlepší kamarádka. Vím, že ta za tu prázdnotu nemůže. Jsem šťastná, že ji mám, i když jsme každá úplně jiná. Jenny je společenská, spontánní, hlučná, pro její smích bych zabíjela. Já jsem mnohem tišší, a když se směju, většinou je to nucené.
-
-Často mezi sebou vtipkujeme, že nebýt sestry, asi bychom se kvůli všem těm odlišnostem nesnášely.
-`,
-  },
-
   // Tajenka z písmen: HLEDEJ U DIGESTOŘE
   'vanoce': {
     title: 'Vánoce',
+    theme: 'vanoce',
     solved: 'Složte zvýrazněná písmena dohromady',
     text: `
-ÚCHVATNÉ EVROPSKÉ CESTY VLAKEM
+MLŽNÝ OPAR krouží údolím Apurímac, proplétá se zalesněnými svahy a zahaluje a zase odhaluje zasněžené vrcholky nad nimi. Mezi mraky je vidět i něco jiného, něco, co se do této divoké přírodní scenérie sice nehodí, a přece vzniklo v souladu s jejími obrysy. Ztracené město Choquequirao – v místní kečuánštině „kolébka ze zlata“. Ú[hled]né incké terasy z kamenného zdiva jsou rozeseté po svazích, táhnou se přes vrcholky a pronikají do j[ej]ich žlabů; z trávy vystup[u]jí stěny a rozvaliny. Ale víc – mnohem víc – z této odlehlé citadely dodnes dusí džungle, a stále tak ukrývá její tajemství…
 
-PŘESTUPOVÁNÍ
+Peruánským „ztraceným městem“ je Machu Picchu, incká tvrz v Andách znovu objevená až v roce 1911, kterou dnes navštěvuje více než milion lidí ročně. Hned za horami, asi čtyřicet kilometrů odtud, tedy na dolet kondora, se na několika svazích rozkládá další, mnohem větší incká památka, kterou ročně vidí necelých 6000 návštěvníků.
 
-Nahoře: na odjezdové tabuli najdete informace o správném přípoji.
+Choquequirao vzniklo koncem patnáctého století na vrcholu incké říše, přibližně ve stejnou dobu jako Machu Picchu. Obě památky jsou považovány za sesterská města: v obou stojí soubor kamenných budov kolem náměstí postaveného podle astronomických výpočtů a obě leží na strmých hřebenech nad [di]vokou řekou, obklopena úchvatnými vrcholky, jež Inkové pokládali za apus – horské bohy, ochránce lidí.
 
-Poznávání Evropy po železnici není vždy tak jednoduché jako jet vlakem pouze z jednoho bodu do druhého, kde vaše cesta končí. Většinou je součástí cesty přestup, což znamená, že někde musíte chytit přípoj. Vysokorychlostní i meziměstské vlaky se křižují v železničních uzlech. Spolu s velkými jmény, hlavními městy, jako je Paříž, Londýn nebo Vídeň, existují další důležité železniční uzly, jako je Frankfurt, Curych a Milán, a další stejně důležité, ale méně známé přestupní body napříč celým kontinentem. Vz[hlede]m k tomu, že klíčové trasy se kříží, není neobvyklé, že se ocitnete na přestupu v Antverpách, Dortmundu, Veroně nebo Basile[j]i.
+V roce 1710 Choquequirao objevil španělský průzkumník Juan Arias Díaz; v roce 1909 se u jeho rozvalin zastavil americký akademik Hiram Bin[g]ham, j[e]nž pak o dva roky později světu odhalil Machu Picchu. Ovšem zatímco archeologické vykopávky na Machu Picchu začaly téměř ihned po jeho objevení, Choquequirao – díky své rozloze a obtížně do[st]upné poloze 3000 metrů nad hladinou m[oře] – zůstalo do
+`,
+  },
 
-Praxe
+  // Tajenka z písmen: HLEDEJ V PRAČCE
+  'pizduch': {
+    title: 'Pižďuch',
+    theme: 'vtipy',
+    solved: 'Složte zvýrazněná písmena dohromady',
+    text: `
+Tři muži se ucházejí o místo u policie. K pohovoru si zavolají prvního z nich.
 
-Přestoupit na přípoj je obecně jednoduché, zejména u vysokorychlostních vlaků. Mnohé z nich zobrazí přípoje a nástupiště na monitorech nebo je oznámí hlášením, když se vlak blíží do stanice – pokud cestujete s rodinou nebo ve větší skupině, je to ta správná chvíle, kdy se mají všichni soustředit a připravit na vystoupení z vlaku a nastoupení do dalšího.
+Policista mu dá fotografii muže, kterou si má důkladně pro[hl]édnout a říct, jakých zajímavých detailů si všiml.
 
-Pokud máte štěstí, při přestupu vám obrovskou radost [ud]ělá to, že přípoj odjíždí z nást[i]piště jen pár kroků od místa, kde jste právě vystoupili. Větší nádraží však mohou mít desítky různě rozmístěných a vzájemně od sebe velmi vzdálených nástupišť s různými typy přijíždějících a odjíždějících vlaků. Tak například lůžkový vlak končící v Mnichově obvykle zastaví na nástupišti vzdáleném několik minut chůze od míst, odkud odjíždějí vlaky ICE.
+Po pár minutách uchazeč prohlásí: „Ten muž má jen j[ed]no ucho.“
 
-Pak jsou tu města s několika nádražími, kde přípoj může odjíždět daleko od místa, kde jste právě vystoupili. Bývají to velká města jako Londýn nebo Paříž, i když pozor si musíte dát i při přestupu na přípoje využívající nádraží vyhrazená pro vysokorychlostní vlaky, jako jsou například Nîmes Pont du [G]ard nebo Lille Europe. Pečlivě si zkontrolujte jízdenku: pokud musíte takto př[est]up[o]vat, dop[ře]jte si více času a naplánujte si trasu předem. Možná budete muset cestou k přípoji jít kousek pěšky, využít místní vlak nebo taxi.
+„To je fotka z profilu,“ upozorní ho policista a pošle ho pryč.
 
-NESTIHLI JSME PŘÍPOJ
+Druhý kandidát dostává st[ej]ný snímek se stejnou otázkou. „Ten muž má jen jedno ucho,“ prohlásí po ch[v]íli.
 
-Zmeškání přípoje bývá jen málokdy tak velký problém, jak se na první pohled může zdát. Railteam, sdružení evropských železničních společností, provozuje systém nazvaný HOTNAT (Hop On The Next Available Train – Nastupte do dalšího možného vlaku) a existují i další dohody mezi vnitrostátními společnostmi provozujícími železniční dopravu, které cestujícím umožňují využít pozdější přípoje.
+„To je fotka z [pr]ofilu!“ rozzuří se policista [a] i jeho vyhodí.
+
+Třetí kandidát si několik minut prohlíží fotku a pak odpoví: „Ten muž má kontaktní [č]očky.“
+
+Poli[c]ista s[e] podívá do svých spisů a uznale řekne: „Správně, je vidět, že nejste takový blbec jako ti dva před vámi. Jen mi řekněte, jak jste to poznal?“
+
+„Snadno. Těžko může nosit brýle, když má jen jedno ucho.“
 `,
   },
 };

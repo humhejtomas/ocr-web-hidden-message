@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <title>Tajenka – testy</title>
+  <title>Skryté vzkazy – testy</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2em; }
     .pass { color: #157f3b; } .fail { color: #b42318; font-weight: bold; }
@@ -13,7 +13,35 @@
   <ul id="out"></ul>
   <script type="module">
     import { parseGameText, matchGame, normalizeName, normChar } from './js/matcher.js';
-    import { GAMES } from './js/games.js';
+
+    // Testovací texty (nejsou mezi hrami pro hráče).
+    const GAMES = {
+      'jarni-vylet': {
+        text: `
+Bylo krásné jarní ráno a celá třída se chystala na výlet do hor. Paní
+učitelka nám rozdala mapy a řekla: „[Hledej] cestu sám, ale drž se
+skupiny.“ Šli jsme přes louku, kolem rybníka a potom dlouho lesem.
+U kapličky [pod] kopcem jsme si dali svačinu a chvíli odpočívali.
+Nedaleko stála chalupa se [starou] doškovou střechou a před ní rostl
+mohutný strom. Pod tou [lípou] prý kdysi odpočíval sám král, když
+projížděl krajem se svou družinou. Petr tvrdil, že je to jen pověst,
+ale Jana se nedala přesvědčit a celou cestu zpátky vymýšlela, co
+všechno tu král asi zažil. Domů jsme se vrátili unavení, ale šťastní.
+`,
+      },
+      'dedeckuv-pribeh': {
+        text: `
+[K]aždý večer sedával dědeček na lavičce před domem a díval se, jak
+slunce zapadá za kopce. Rád nám vyprávěl o ve[l]kých dobrodružstvích,
+která zažil jako mladý námořník. Nejraději jsme poslouchali příběh
+o ostrově, kde prý zakopal truhlu plnou zlata. Nikdo nevěděl, jestli
+je to pravda. Babička se vždycky jen usmála a řekla, že dědeček má
+bujnou fantazii. Jednou nám ale tiše prozradil, že mapa k pokladu je
+ukrytá v b[í]lé krabici na půdě a že až přijde ten správný [č]as,
+ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
+`,
+      },
+    };
 
     const out = document.getElementById('out');
     let failed = 0;

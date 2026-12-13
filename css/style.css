@@ -1,82 +1,246 @@
+/* ---------- Výchozí motiv: detektivní ---------- */
+
 :root {
-  --bg: #f6f3ec;
-  --fg: #1f2a44;
-  --muted: #6b7280;
-  --accent: #1f2a44;
+  --page-bg: radial-gradient(ellipse 120% 70% at 50% 0%, #3d3731 0%, #1a1816 65%);
+  --page-fg: #efe4c8;
+  --card: #eadcb4;
+  --card-edge: #cdbb8a;
+  --ink: #2a241c;
+  --muted: #6e6250;
+  --accent: #2a241c;
+  --accent-fg: #f3e8cc;
+  --stamp: #a3201a;
   --marker: #ffe600;
-  --error: #b42318;
-  --ok: #157f3b;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--fg);
-  background: var(--bg);
+  --error: #a3201a;
+  --ok: #2f6b3b;
+  --font-title: "Courier Prime", "Courier New", monospace;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
 }
 
 * { box-sizing: border-box; }
 
-body { margin: 0; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--page-fg);
+  background: var(--page-bg);
+  background-attachment: fixed;
+}
 
 main {
-  max-width: 640px;
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 16px 16px 48px;
+  padding: max(20px, env(safe-area-inset-top)) 16px 48px;
 }
 
-header h1 {
-  margin: 8px 0 24px;
-  font-size: 2rem;
-  letter-spacing: 0.02em;
-  display: inline-block;
-  background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 90%, transparent 90%);
+/* Záhlaví */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 22px;
+}
+.header-icon { width: 52px; height: 52px; flex: none; color: var(--page-fg); }
+.site-header h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 2.1rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  background: linear-gradient(transparent 60%, rgba(255, 230, 0, 0.55) 60%, rgba(255, 230, 0, 0.55) 92%, transparent 92%);
+  display: inline;
+}
+.tagline {
+  margin-top: 4px;
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  opacity: 0.75;
 }
 
-h2 { margin-top: 0; }
+h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+}
+
+p { margin: 0; line-height: 1.5; }
 
 .screen { display: flex; flex-direction: column; gap: 14px; }
 .screen[hidden] { display: none; }
 
-p { margin: 0; line-height: 1.5; }
-
-form { display: flex; flex-direction: column; gap: 12px; }
-
-input[type="text"] {
-  font-size: 1.2rem;
-  padding: 14px;
-  border: 2px solid #cfc8b8;
-  border-radius: 10px;
-  background: #fff;
+/* Papírová karta */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(80, 60, 20, 0.06) 27px 28px),
+    var(--card);
+  border-radius: 4px 14px 14px 14px;
+  box-shadow: 0 1px 0 var(--card-edge) inset, 0 18px 40px rgba(0, 0, 0, 0.45);
 }
-input[type="text"]:focus { outline: none; border-color: var(--accent); }
+
+/* Spis na úvodní stránce */
+.case-file { margin-top: 26px; padding-top: 30px; }
+.case-file::before {        /* ouško složky */
+  content: "SPIS";
+  position: absolute;
+  top: -26px;
+  left: 0;
+  padding: 4px 18px 2px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  background: var(--card);
+  border-radius: 10px 10px 0 0;
+}
+.paperclip {
+  position: absolute;
+  top: -22px;
+  right: 92px;
+  width: 22px;
+  height: 52px;
+  transform: rotate(8deg);
+}
+.stamp {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  padding: 4px 10px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  border: 3px solid var(--stamp);
+  border-radius: 6px;
+  transform: rotate(-11deg);
+  opacity: 0.75;
+  mix-blend-mode: multiply;
+}
+.fingerprint {
+  position: absolute;
+  right: 18px;
+  bottom: 86px;
+  width: 70px;
+  color: var(--ink);
+  opacity: 0.09;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+.case-meta {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.steps {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 14px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border-top: 2px dashed var(--card-edge);
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--muted);
+}
+.steps span { display: block; font-size: 1.5rem; margin-bottom: 2px; }
+
+.footprints {
+  display: block;
+  width: 70%;
+  margin: 18px auto 0;
+  color: var(--page-fg);
+  opacity: 0.18;
+}
+
+/* Formulář a tlačítka */
+form { display: flex; flex-direction: column; gap: 10px; }
+.field-label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+input[type="text"] {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+  border: 2px solid var(--card-edge);
+  border-radius: 8px;
+}
+input[type="text"]:focus { outline: none; border-color: var(--ink); background: #fff; }
 
 button, .button {
   font: inherit;
   font-size: 1.1rem;
+  font-weight: 600;
   padding: 14px 18px;
   border-radius: 10px;
   border: 2px solid var(--accent);
-  background: #fff;
+  background: transparent;
   color: var(--accent);
   text-align: center;
   cursor: pointer;
   user-select: none;
 }
-.primary { background: var(--accent); color: #fff; }
+.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.primary:active { transform: translateY(2px); box-shadow: none; }
 button.link {
   border: none;
   background: none;
+  box-shadow: none;
+  font-weight: 400;
   text-decoration: underline;
   color: var(--muted);
   padding: 6px;
 }
 
-.error { color: var(--error); }
+.error { color: var(--error); font-weight: 600; }
 .hint { color: var(--muted); font-size: 0.9rem; }
+.hint:empty { display: none; }
 
-.message { font-size: 1.1rem; font-weight: 600; }
+.message { font-size: 1.1rem; font-weight: 700; }
 .message.ok { color: var(--ok); }
 .message.fail { color: var(--error); }
 
-progress { width: 100%; height: 12px; }
+/* Zpracování: lupa přejíždí po textu */
+.scan {
+  height: 56px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(42, 36, 28, 0.25) 9px 11px);
+  overflow: hidden;
+}
+.scan span {
+  display: inline-block;
+  font-size: 2.4rem;
+  animation: scan 1.8s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from { transform: translateX(0) rotate(-10deg); }
+  to   { transform: translateX(calc(min(560px, 100vw) - 130px)) rotate(10deg); }
+}
+progress { width: 100%; height: 12px; accent-color: var(--accent); }
 
+/* Výsledek */
 .photo-wrap { position: relative; width: 100%; }
 .photo-wrap canvas {
   display: block;
@@ -90,6 +254,173 @@ progress { width: 100%; height: 12px; }
   height: 100%;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+pre {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+/* Ilustrace motivů – ve výchozím motivu skryté */
+.theme-art { display: none; }
+
+/* ---------- Motiv „vanoce“: zimní les, medvěd a veverka ---------- */
+
+body[data-theme="vanoce"] {
+  --page-bg: linear-gradient(180deg, #14263d 0%, #22476a 55%, #3b6c8c 100%);
+  --page-fg: #f4f8fb;
+  --card: #fffaf0;
+  --card-edge: #e9dcc4;
+  --ink: #3b2a20;
+  --muted: #7d6a5a;
+  --accent: #b3262e;
+  --accent-fg: #fff;
+  --error: #b3262e;
+  --ok: #2f6b4f;
+  --font-title: "Caveat", "Comic Sans MS", cursive;
+}
+body[data-theme="vanoce"] .header-icon { display: none; }
+body[data-theme="vanoce"] .site-header h1 {
+  font-size: 2.6rem;
+  background: none;
+}
+body[data-theme="vanoce"] .tagline { font-family: var(--font-body); font-size: 0.9rem; }
+body[data-theme="vanoce"] .card {
+  border-radius: 22px;
+  background: var(--card);
+  margin-top: 14px;
+}
+/* sněhová čepice na kartě */
+body[data-theme="vanoce"] .card::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -12px;
+  height: 24px;
+  background:
+    radial-gradient(circle at 12px 14px, #fff 12px, transparent 13px) 0 0 / 34px 24px repeat-x;
+  filter: drop-shadow(0 -2px 2px rgba(0, 0, 0, 0.08));
+}
+body[data-theme="vanoce"] h2 {
+  font-size: 2.4rem;
+  color: var(--accent);
+  text-align: center;
+}
+body[data-theme="vanoce"] .art-vanoce { display: block; margin: -6px -6px 0; }
+body[data-theme="vanoce"] .art-vanoce svg { display: block; width: 100%; height: auto; }
+body[data-theme="vanoce"] .button:not(.primary) { border-color: #2f6b4f; color: #2f6b4f; }
+body[data-theme="vanoce"] .scan {
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(47, 107, 79, 0.25) 9px 11px);
+}
+
+/* padající sníh – dvě vrstvy s různou rychlostí */
+body[data-theme="vanoce"]::before,
+body[data-theme="vanoce"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.6px);
+  background-size: 90px 90px;
+  animation: snow-a 14s linear infinite;
+}
+body[data-theme="vanoce"]::after {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1.3px, transparent 1.8px);
+  background-size: 47px 47px;
+  background-position: 20px 10px;
+  animation: snow-b 9s linear infinite;
+}
+@keyframes snow-a { from { background-position: 0 0; } to { background-position: 0 90px; } }
+@keyframes snow-b { from { background-position: 20px 10px; } to { background-position: 20px 57px; } }
+
+/* ---------- Motiv „vtipy“: veselý komiks pro děti ---------- */
+
+body[data-theme="vtipy"] {
+  --page-bg:
+    radial-gradient(circle, rgba(43, 43, 43, 0.09) 0 2px, transparent 2.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #ffe066 0%, #ffd43b 50%, #ffc078 100%);
+  --page-fg: #2b2b2b;
+  --card: #fff;
+  --card-edge: #2b2b2b;
+  --ink: #2b2b2b;
+  --muted: #5c5f66;
+  --accent: #e03131;
+  --accent-fg: #fff;
+  --error: #c92a2a;
+  --ok: #2b8a3e;
+  /* Baloo 2 má úplnou sadu českých znaků (Fredoka ji neměla) */
+  --font-title: "Baloo 2", "Comic Sans MS", sans-serif;
+  --font-body: "Baloo 2", system-ui, sans-serif;
+}
+body[data-theme="vtipy"] .site-header h1,
+body[data-theme="vtipy"] h2 { font-weight: 800; }
+body[data-theme="vtipy"] .header-icon { color: #2b2b2b; transform: rotate(-12deg); }
+body[data-theme="vtipy"] .site-header h1 {
+  display: inline-block;
+  font-size: 2.3rem;
+  transform: rotate(-2deg);
+  background: none;
+  color: #fff;
+  -webkit-text-stroke: 1.5px #2b2b2b;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 #2b2b2b;
+}
+body[data-theme="vtipy"] .tagline { font-weight: 500; opacity: 0.85; }
+/* karta jako komiksové okno */
+body[data-theme="vtipy"] .card {
+  background: var(--card);
+  border: 3px solid #2b2b2b;
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 #2b2b2b;
+}
+body[data-theme="vtipy"] h2 {
+  font-size: 2.2rem;
+  text-align: center;
+  color: #1971c2;
+  transform: rotate(-1.5deg);
+}
+body[data-theme="vtipy"] .art-vtipy { display: block; margin: -4px -4px 0; }
+body[data-theme="vtipy"] .art-vtipy svg { display: block; width: 100%; height: auto; }
+body[data-theme="vtipy"] .art-vtipy svg { animation: wobble 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes wobble {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50%      { transform: rotate(1.5deg); }
+}
+/* vrtění ocáskem – otáčí se kolem místa, kde ocásek vyrůstá z těla */
+body[data-theme="vtipy"] .dog-tail {
+  transform-box: view-box;
+  transform-origin: 110px 178px;
+  animation: wag 0.5s ease-in-out infinite alternate;
+}
+@keyframes wag {
+  from { transform: rotate(-12deg); }
+  to   { transform: rotate(14deg); }
+}
+body[data-theme="vtipy"] .card button:not(.link),
+body[data-theme="vtipy"] .card .button {
+  border: 3px solid #2b2b2b;
+  border-radius: 14px;
+  font-weight: 700;
+}
+body[data-theme="vtipy"] .card .button:not(.primary) { color: #2b2b2b; background: #a5d8ff; }
+body[data-theme="vtipy"] .card .primary { box-shadow: 4px 4px 0 #2b2b2b; }
+body[data-theme="vtipy"] .card .primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #2b2b2b; }
+body[data-theme="vtipy"] button.link { font-weight: 500; }
+body[data-theme="vtipy"] .scan {
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(25, 113, 194, 0.25) 9px 11px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="vanoce"]::before,
+  body[data-theme="vanoce"]::after,
+  body[data-theme="vtipy"] .art-vtipy svg,
+  body[data-theme="vtipy"] .dog-tail,
+  .scan span { animation: none; }
 }
 
 /* ---------- Fotoaparát ---------- */
@@ -141,7 +472,8 @@ progress { width: 100%; height: 12px; }
   gap: 16px;
   padding: 16px;
   border-radius: 12px;
-  background: var(--bg);
+  color: var(--ink);
+  background: var(--card);
 }
 .camera-error[hidden] { display: none; }
 .camera-controls {
@@ -171,14 +503,7 @@ progress { width: 100%; height: 12px; }
   border: 5px solid rgba(255, 255, 255, 0.6);
   background: #fff;
   background-clip: padding-box;
+  box-shadow: none;
 }
 .shutter:active { transform: scale(0.92); }
 .shutter:disabled { opacity: 0.4; }
-
-pre {
-  white-space: pre-wrap;
-  font-size: 0.8rem;
-  background: #fff;
-  padding: 8px;
-  border-radius: 6px;
-}

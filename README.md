@@ -1,4 +1,4 @@
-# Tajenka – odhalování skrytých zpráv ve vyfoceném textu
+# Skryté vzkazy – odhalování skrytých zpráv ve vyfoceném textu
 
 Jednoduchá webová hra pro mobil. Hráč zadá název hry a vyfotí stránku textu.
 Pokud web pozná, že jde o tu správnou stránku, vysvítí v ní tajenku (slova nebo
@@ -36,6 +36,7 @@ V [js/games.js](js/games.js) přidejte položku. Tajenku označte hranatými zá
   title: 'Moje hra',
   solved: 'Přečtěte zvýrazněná slova.',   // nepovinné
   minCoverage: 0.5,                        // nepovinné
+  theme: 'vanoce',                         // nepovinné – vlastní vzhled (css/style.css)
   text: `
     Celý text stránky, [slovo] se zvýrazní celé,
     ve slově s[l]ovo jen jedno písmeno, [dvě slova] obě.
