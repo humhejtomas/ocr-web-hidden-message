@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Skryté vzkazy – správa her</title>
+  <link rel="stylesheet" href="css/admin.css?v=20261216">
+  <!-- Otisk (integrity) zaručí, že se načte přesně tato verze knihovny –
+       admin stránka pracuje s GitHub tokenem, cizí kód sem nesmí. -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+          integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"
+          crossorigin="anonymous" defer></script>
+  <script type="module" src="js/admin.js?v=20261216"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Správa her</h1>
+      <p>Vytvořte novou hru nebo upravte existující. <a href="./">← zpět na hru</a></p>
+    </header>
+
+    <!-- 1. Token -->
+    <section class="box" id="sec-token">
+      <h2><span class="num">1</span> Přístup na GitHub</h2>
+      <p id="token-status" class="status"></p>
+      <div id="token-form" class="stack">
+        <label>GitHub token
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        </label>
+        <button type="button" id="token-save" class="primary">Uložit token</button>
+      </div>
+      <button type="button" id="token-clear" class="danger" hidden>Smazat token z tohoto prohlížeče</button>
+      <p class="note">Token se uloží jen v tomto prohlížeči a posílá se jen na GitHub.
+         Použijte fine-grained token omezený na tento repozitář s právem
+         <b>Contents: Read and write</b>. Na cizím počítači ho po práci smažte.</p>
+    </section>
+
+    <!-- 2. Načtení existující hry -->
+    <section class="box">
+      <h2><span class="num">2</span> Upravit existující hru <small>(nepovinné)</small></h2>
+      <div class="row">
+        <input id="load-name" placeholder="Název hry, např. Kůzlátko" autocapitalize="none" spellcheck="false">
+        <button type="button" id="load-btn">Načíst</button>
+      </div>
+      <p id="load-status" class="status"></p>
+    </section>
+
+    <!-- 3. Text stránky -->
+    <section class="box">
+      <h2><span class="num">3</span> Text stránky</h2>
+      <p class="note">Vyfoťte stránku knihy, text se přečte automaticky. Pak ho zkontrolujte –
+         čtečka občas splete diakritiku nebo podobná písmena.</p>
+      <div class="row">
+        <label class="button">📷 Vyfotit
+          <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="button">Nahrát fotku
+          <input id="photo-file" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+      <p id="ocr-status" class="status"></p>
+      <progress id="ocr-progress" max="1" value="0" hidden></progress>
+      <label>Text stránky
+        <textarea id="text" rows="14" spellcheck="false"
+                  placeholder="Sem se vloží přečtený text. Můžete ho sem i napsat nebo vložit."></textarea>
+      </label>
+    </section>
+
+    <!-- 4. Údaje hry -->
+    <section class="box">
+      <h2><span class="num">4</span> Údaje hry</h2>
+      <div class="stack">
+        <label>Název hry
+          <input id="title" placeholder="např. Kůzlátko">
+        </label>
+        <p class="note">Soubor: <code id="slug-preview">games/….json</code> · hráč zadá tento název</p>
+        <label>Název knihy
+          <input id="book" placeholder="např. Příběhy se šťastným koncem. Nezbedné kůzlátko">
+        </label>
+        <label>Strana
+          <input id="page" type="number" min="1" inputmode="numeric">
+        </label>
+        <label>Zpráva po vyřešení
+          <input id="solved" value="Složte zvýrazněná písmena dohromady">
+        </label>
+        <label>Motiv
+          <select id="theme"></select>
+        </label>
+        <div id="theme-preview" class="theme-preview"></div>
+        <label>Vlastní obrázek místo ilustrace motivu <small>(nepovinné)</small>
+          <input id="image-file" type="file" accept="image/*">
+        </label>
+        <div id="image-preview" class="image-preview" hidden>
+          <img id="image-img" alt="Náhled vlastního obrázku">
+          <button type="button" id="image-remove" class="danger">Odebrat obrázek</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Tajenka -->
+    <section class="box">
+      <h2><span class="num">5</span> Tajenka</h2>
+      <div class="stack">
+        <label>Znění tajenky
+          <input id="secret" placeholder="např. Hledej ve vaně">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="prefer-words" checked>
+          Když jsou všechna slova tajenky v textu, zvýraznit celá slova
+        </label>
+        <button type="button" id="place-btn" class="primary">Rozmístit tajenku automaticky</button>
+      </div>
+      <p class="note">Kliknutím na písmeno v náhledu ho označíte nebo odznačíte. Označená písmena
+         musí popořadě dávat znění tajenky.</p>
+      <div id="preview" class="preview" aria-label="Náhled textu s tajenkou"></div>
+      <p id="secret-status" class="status"></p>
+    </section>
+
+    <!-- 6. Zkouška -->
+    <section class="box">
+      <h2><span class="num">6</span> Zkouška na fotce</h2>
+      <p class="note">Ověří, že web tajenku na vyfocené stránce opravdu najde a zvýrazní –
+         stejně jako u hráče. Potřebuje fotku z kroku 3.</p>
+      <button type="button" id="try-btn" disabled>Vyzkoušet na nahrané fotce</button>
+      <p id="try-status" class="status"></p>
+      <div id="try-wrap" class="photo-wrap" hidden>
+        <canvas id="photo-canvas"></canvas>
+        <canvas id="marker-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 7. Uložení -->
+    <section class="box">
+      <h2><span class="num">7</span> Uložit</h2>
+      <button type="button" id="save-btn" class="primary big">Uložit hru na GitHub</button>
+      <div id="save-status" class="status"></div>
+    </section>
+  </main>
+</body>
+</html>

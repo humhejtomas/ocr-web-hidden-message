@@ -1,11 +1,12 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261215';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261215';
-import { applyTheme } from './themes.js?v=20261215';
-import { pauseParticles } from './particles.js?v=20261215';
+import { matchGame } from './matcher.js?v=20261216';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261216';
+import { applyTheme } from './themes.js?v=20261216';
+import { pauseParticles } from './particles.js?v=20261216';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261216';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261216';
 
-const MAX_IMAGE_SIDE = 2400;   // větší fotky se zmenší (rychlejší OCR)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 
@@ -13,62 +14,12 @@ const $ = id => document.getElementById(id);
 const screens = ['start', 'capture', 'camera', 'processing', 'result'];
 
 let game = null;
-let workerPromise = null;
-let onProgress = () => {};
 
 function show(name) {
   for (const s of screens) $(`screen-${s}`).hidden = s !== name;
   // při focení a čtení textu potřebuje telefon výkon – částice zastavit
   pauseParticles(name === 'camera' || name === 'processing');
   window.scrollTo(0, 0);
-}
-
-// ---------- OCR ----------
-
-function getWorker() {
-  if (!workerPromise) {
-    if (!window.Tesseract) {
-      return Promise.reject(new Error('Knihovnu pro čtení textu se nepodařilo načíst. Jste online?'));
-    }
-    workerPromise = Tesseract.createWorker('ces', 1, {
-      logger: m => onProgress(m),
-    }).catch(err => {
-      workerPromise = null;
-      throw err;
-    });
-  }
-  return workerPromise;
-}
-
-/** Posbírá slova z výsledku Tesseractu (podporuje starší i novější formát). */
-function collectWords(data) {
-  if (data.words && data.words.length) return data.words;
-  const out = [];
-  for (const b of data.blocks || [])
-    for (const p of b.paragraphs || [])
-      for (const l of p.lines || [])
-        for (const w of l.words || []) out.push(w);
-  return out;
-}
-
-// ---------- Obrázek ----------
-
-function loadImage(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Obrázek se nepodařilo načíst.')); };
-    img.src = url;
-  });
-}
-
-/** Nakreslí obrázek nebo snímek z videa do plátna, příliš velký zmenší. */
-function drawToCanvas(source, width, height, canvas) {
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(width, height));
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
 }
 
 // ---------- Fotoaparát ve stránce ----------
@@ -172,50 +123,6 @@ document.addEventListener('visibilitychange', () => {
   else if ($('camera-error').hidden) startStream();
 });
 
-// ---------- Zvýrazňovač ----------
-
-function markerPath(ctx, r, progress) {
-  const h = r.y1 - r.y0;
-  const padX = h * 0.15;
-  const padY = h * 0.08;
-  const x0 = r.x0 - padX;
-  const x1 = x0 + (r.x1 - r.x0 + 2 * padX) * progress;
-  const y0 = r.y0 - padY;
-  const y1 = r.y1 + padY;
-  const skew = h * 0.12;  // šikmé konce jako u fixy
-  ctx.beginPath();
-  ctx.moveTo(x0 + skew, y0);
-  ctx.lineTo(x1, y0 + 1);
-  ctx.lineTo(x1 - skew, y1);
-  ctx.lineTo(x0, y1 - 1);
-  ctx.closePath();
-}
-
-let animationRun = 0;
-
-function animateHighlights(canvas, rects) {
-  const run = ++animationRun;   // novější fotka ukončí starou animaci
-  const ctx = canvas.getContext('2d');
-  const DURATION = 350;
-  ctx.fillStyle = 'rgba(255, 230, 0, 0.75)';
-  let i = 0;
-  let start = null;
-  const done = [];
-
-  const frame = t => {
-    if (i >= rects.length || run !== animationRun) return;
-    if (start === null) start = t;
-    const p = Math.min(1, (t - start) / DURATION);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const r of done) { markerPath(ctx, r, 1); ctx.fill(); }
-    markerPath(ctx, rects[i], p);
-    ctx.fill();
-    if (p >= 1) { done.push(rects[i]); i++; start = null; }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
 // ---------- Tok hry ----------
 
 function showStartError(text) {
@@ -261,15 +168,6 @@ async function selectGame(name) {
   // pak při otevření fotoaparátu mohl prohlížeč na pozadí ukončit.
 }
 
-/** Uvolní čtečku textu z paměti (před dalším focením). */
-async function releaseWorker() {
-  const p = workerPromise;
-  workerPromise = null;
-  if (p) {
-    try { await (await p).terminate(); } catch { /* nevadí */ }
-  }
-}
-
 /** Fotka ze souboru (galerie nebo systémový fotoaparát). */
 async function handlePhoto(file) {
   if (!file) return;
@@ -290,26 +188,25 @@ async function processPhoto() {
   show('processing');
   $('progress').value = 0;
   $('progress-label').textContent = 'Připravuji čtečku textu…';
-  onProgress = m => {
+  setOcrProgress(m => {
     if (m.status === 'recognizing text') {
       $('progress-label').textContent = 'Čtu text…';
       $('progress').value = m.progress || 0;
     }
-  };
+  });
 
   const photo = $('photo-canvas');
   const marker = $('marker-canvas');
   const msg = $('result-message');
 
-  animationRun++;
+  stopHighlights();
   try {
     marker.width = photo.width;
     marker.height = photo.height;
     marker.getContext('2d').clearRect(0, 0, marker.width, marker.height);
 
-    const worker = await getWorker();
-    const { data } = await worker.recognize(photo, {}, { blocks: true });
-    const result = matchGame(game.text, collectWords(data), { minCoverage: game.minCoverage });
+    const { words } = await recognize(photo);
+    const result = matchGame(game.text, words, { minCoverage: game.minCoverage });
 
     show('result');
     if (!result.ok) {

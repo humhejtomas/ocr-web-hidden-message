@@ -29,9 +29,44 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | [js/particles.js](js/particles.js) | Efekt padajících částic (sníh, listí, okvětní lístky, bubliny, hvězdy) |
 | [themes/](themes/) | Ilustrace motivů (SVG) |
 | [tisk.html](tisk.html) | Vytiskne text hry (bez tajenky) – pro výrobu papírové stránky nebo testování |
-| [test.html](test.html) | Testy porovnávací logiky (otevřít v prohlížeči) |
+| [test.html](test.html) | Testy (otevřít v prohlížeči) – kontrolují i všechny hry v `games/` |
+| [admin.html](admin.html) | **Správa her** – vytvoření a úprava hry, uložení na GitHub |
+| [js/admin.js](js/admin.js), [js/secret.js](js/secret.js), [js/github.js](js/github.js) | Logika adminu, rozmístění tajenky, GitHub API |
+| [js/ocr.js](js/ocr.js), [js/highlight.js](js/highlight.js) | Čtení textu z fotky a kreslení zvýrazňovače (hra i admin) |
+| [js/config.js](js/config.js) | Repozitář na GitHubu, kam admin ukládá |
 
-## Přidání hry
+## Přidání hry přes admin
+
+Otevřete `admin.html` (např. `https://humhejtomas.github.io/ocr-web-hidden-message/admin.html`):
+
+1. **Přístup na GitHub** – jednou vložte token (viz níže). Uloží se jen v tomto prohlížeči.
+2. *(nepovinné)* **Upravit existující hru** – načte hru podle názvu.
+3. **Text stránky** – vyfoťte nebo nahrajte stránku knihy, text se přečte. Opravte chyby
+   (hlavně diakritiku).
+4. **Údaje hry** – název hry (z něj vznikne název souboru), kniha, strana, motiv,
+   případně vlastní obrázek.
+5. **Tajenka** – napište znění a klikněte na *Rozmístit tajenku automaticky*. Písmena se
+   rozprostřou po stránce; kliknutím na písmeno v náhledu ho přesunete. Uložit jde jen tehdy,
+   když označená písmena popořadě dávají tajenku.
+6. **Zkouška na fotce** – ověří, že hra tajenku na fotce opravdu najde a zvýrazní.
+7. **Uložit** – hra se nahraje do `games/` přímo na GitHub. Na webu se objeví za několik minut.
+
+### GitHub token
+
+GitHub → vpravo nahoře profil → **Settings** → **Developer settings** →
+**Personal access tokens** → **Fine-grained tokens** → **Generate new token**:
+
+- **Token name**: např. „Skryté vzkazy – admin“, **Expiration**: např. 90 dní
+- **Repository access**: *Only select repositories* → `ocr-web-hidden-message`
+- **Permissions** → **Repository permissions** → **Contents**: *Read and write*
+  (nic dalšího není potřeba, *Metadata: Read-only* se přidá samo)
+- **Generate token**, zkopírujte ho (začíná `github_pat_`) a vložte do adminu.
+
+Token nikdy nevkládejte do kódu ani do repozitáře. Na cizím počítači ho po práci
+v adminu smažte tlačítkem *Smazat token*. Když token unikne, na GitHubu ho smažte
+(*Revoke*) a vytvořte nový.
+
+## Formát hry
 
 Každá hra je soubor v [games/](games/). Název souboru vznikne z názvu hry:
 malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/moje-hra.json`).
@@ -62,7 +97,8 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 
 Hráč pak zadá „Moje hra“ (na velikosti písmen a diakritice nezáleží).
 Přímý odkaz, třeba do QR kódu: `https://…/?hra=moje-hra`.
-Novou hru přidejte i do seznamu `PUBLISHED` v [test.html](test.html), ať se kontroluje.
+Hru jde vytvořit i ručně (soubor nahrát do `games/`); [test.html](test.html)
+zkontroluje, že označená místa dávají `secret`.
 
 Text přepište přesně podle stránky, kterou budou hráči fotit – zalomení řádků
 ani interpunkce nevadí, slova ale musí odpovídat.

@@ -12,12 +12,24 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261215';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261215';
-    import { THEMES } from './js/themes.js?v=20261215';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261216';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261216';
+    import { THEMES } from './js/themes.js?v=20261216';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261216';
+    import { REPO } from './js/config.js?v=20261216';
 
-    // Hry v games/, které se mají zkontrolovat (doplňte při přidání hry).
-    const PUBLISHED = ['vanoce', 'pizduch', 'kuzlatko'];
+    // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
+    // při výpadku nebo limitu GitHub API záložní seznam.
+    const FALLBACK_GAMES = ['vanoce', 'pizduch', 'kuzlatko'];
+    async function publishedGames() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.name}/contents/games?ref=${REPO.branch}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        return (await res.json()).filter(f => f.name.endsWith('.json')).map(f => f.name.replace(/\.json$/, ''));
+      } catch {
+        return FALLBACK_GAMES;
+      }
+    }
 
     // Testovací texty (nejsou mezi hrami pro hráče).
     const GAMES = {
@@ -173,6 +185,48 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       eq(compactSecret('Hledej ve vaně!'), 'hledejvevaně');
     });
 
+    test('admin: značky tam a zpět', () => {
+      const src = 'Poprvé za[hl]édli [kozí] mámu, „[dvě slova]“.';
+      const { plain, marks } = parseMarked(src);
+      eq(plain, 'Poprvé zahlédli kozí mámu, „dvě slova“.');
+      eq(marksToSecret(plain, marks), 'hlkozídvěslova');
+      eq(buildMarked(plain, marks), 'Poprvé za[hl]édli [kozí] mámu, „[dvě] [slova]“.');
+      eq(markedSecret(buildMarked(plain, marks)), markedSecret(src));
+    });
+
+    test('admin: označení přežije opravu textu', () => {
+      const { plain, marks } = parseMarked('Ahoj [s]vete, tady [j]sem.');
+      const fixed = plain.replace('svete', 'světe');
+      eq(buildMarked(fixed, remapMarks(plain, fixed, marks)), 'Ahoj [s]věte, tady [j]sem.');
+      const longer = 'Úvod. ' + plain;
+      eq(buildMarked(longer, remapMarks(plain, longer, marks)), 'Úvod. Ahoj [s]vete, tady [j]sem.');
+    });
+
+    test('admin: automatické rozmístění písmen', () => {
+      const plain = GAMES['dedeckuv-pribeh'].text.replace(/[[\]]/g, '');
+      const r = placeSecret(plain, 'Hledej v kuchyni', { preferWords: true });
+      assert(r && r.mode === 'letters', 'nerozmístěno');
+      eq(marksToSecret(plain, r.marks), 'hledejvkuchyni');
+      const pos = [...r.marks].sort((a, b) => a - b);
+      assert(pos[0] < plain.length * 0.15 && pos.at(-1) > plain.length * 0.8, 'písmena nejsou rozprostřená po stránce');
+      eq(placeSecret(plain, 'xyzxyzxyz'), null, 'nemožná tajenka:');
+      // diakritika se musí shodovat: „ř“ nejde nahradit „r“
+      eq(placeSecret('rrr rrr', 'ř'), null);
+    });
+
+    test('admin: tajenka ze slov', () => {
+      const plain = 'Hledej klíč pod starou lípou u potoka.';
+      const r = placeSecret(plain, 'pod lípou', { preferWords: true });
+      eq(r.mode, 'words');
+      eq(buildMarked(plain, r.marks), 'Hledej klíč [pod] starou [lípou] u potoka.');
+      eq(placeSecret(plain, 'pod lípou', { preferWords: false }).mode, 'letters');
+    });
+
+    test('admin: úprava textu z OCR', () => {
+      eq(cleanOcrText('Byl jeden pro-\ncházel lesem\na zpíval.\n\nDruhý [odstavec].\n'),
+         'Byl jeden procházel lesem a zpíval.\n\nDruhý odstavec.');
+    });
+
     async function testAsync(name, fn) {
       const li = document.createElement('li');
       try { await fn(); li.className = 'pass'; li.textContent = '✓ ' + name; }
@@ -185,11 +239,11 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       catch (e) { assert(e instanceof GameNotFoundError, e.message); }
     });
 
-    for (const slug of PUBLISHED) {
+    for (const slug of await publishedGames()) {
       await testAsync(`hra „${slug}“: načte se a tajenka sedí`, async () => {
         const g = await loadGame(slug);
-        assert(g.title && g.book && g.page && g.secret && g.theme, 'chybí povinné pole');
-        assert(THEMES[g.theme], `neznámý motiv „${g.theme}“`);
+        assert(g.title && g.book && g.page && g.secret, 'chybí povinné pole');
+        assert(!g.theme || THEMES[g.theme], `neznámý motiv „${g.theme}“`);
         eq(markedSecret(g.text), compactSecret(g.secret), 'označená písmena vs. secret:');
         const r = matchGame(g.text, fakeOcr(g.text));
         assert(r.ok, 'stránka nerozpoznána');
