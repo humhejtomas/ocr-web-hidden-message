@@ -5,7 +5,7 @@
 // admina. Nikdy není v kódu ani v repozitáři a nikam jinam se neposílá než
 // na api.github.com.
 
-import { REPO } from './config.js?v=20261217';
+import { REPO } from './config.js?v=20261218';
 
 const API = 'https://api.github.com';
 const TOKEN_KEY = 'skryte-vzkazy-github-token';

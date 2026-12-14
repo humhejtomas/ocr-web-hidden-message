@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* paprsky slunce se pomalu otáčejí, motýl poletuje nad loukou */
+    .rays { transform-box: fill-box; transform-origin: center; animation: spin 30s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .butterfly { animation: flutter 7s ease-in-out infinite; }
+    @keyframes flutter {
+      0%, 100% { transform: translate(0, 0); }
+      30%      { transform: translate(-26px, -10px); }
+      60%      { transform: translate(-8px, 10px); }
+      80%      { transform: translate(14px, -6px); }
+    }
+    .wl, .wr { transform-box: fill-box; animation: flap 0.25s ease-in-out infinite alternate; }
+    .wl { transform-origin: 100% 50%; }
+    .wr { transform-origin: 0% 50%; }
+    @keyframes flap { to { transform: scaleX(0.35); } }
+    @media (prefers-reduced-motion: reduce) { .rays, .butterfly, .wl, .wr { animation: none; } }
+  </style>
+  <defs>
+    <g id="leto-sunflower">
+      <g fill="#fcc419">
+        <ellipse cy="-12" rx="4.5" ry="9"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(36)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(72)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(108)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(144)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(180)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(216)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(252)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(288)"/>
+        <ellipse cy="-12" rx="4.5" ry="9" transform="rotate(324)"/>
+      </g>
+      <circle r="9" fill="#7c4a1e"/>
+      <g fill="#5c3412">
+        <circle cx="-3" cy="-3" r="1.2"/><circle cx="3" cy="-2" r="1.2"/><circle cx="0" cy="3" r="1.2"/>
+        <circle cx="-4" cy="3" r="1"/><circle cx="4" cy="4" r="1"/>
+      </g>
+    </g>
+    <clipPath id="leto-cone"><path d="M222 128h36l-18 58z"/></clipPath>
+  </defs>
+
+  <!-- obloha -->
+  <rect width="320" height="210" rx="16" fill="#fff4d6"/>
+  <g fill="#fff">
+    <ellipse cx="150" cy="34" rx="24" ry="9"/><ellipse cx="163" cy="27" rx="14" ry="9"/><ellipse cx="138" cy="29" rx="10" ry="7"/>
+  </g>
+
+  <!-- slunce s brýlemi -->
+  <g class="rays">
+    <g stroke="#fab005" stroke-width="3.5" stroke-linecap="round">
+      <path d="M272 4v10M272 66v10M236 40h10M298 40h10M247 15l7 7M290 58l7 7M247 65l7-7M290 22l7-7"/>
+    </g>
+  </g>
+  <circle cx="272" cy="40" r="19" fill="#ffd43b"/>
+  <g fill="#343a40">
+    <rect x="259" y="33" width="11" height="8" rx="3"/><rect x="274" y="33" width="11" height="8" rx="3"/>
+  </g>
+  <path d="M270 35h4" stroke="#343a40" stroke-width="2"/>
+  <path d="M264 47q8 6 16 0" fill="none" stroke="#e67700" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- louka -->
+  <path d="M0 150q90-30 180-8t140-4v72H0z" fill="#d8f5a2"/>
+  <path d="M0 178q160-22 320 2v30H0z" fill="#a9e34b"/>
+  <g fill="#fff">
+    <circle cx="170" cy="190" r="2.5"/><circle cx="196" cy="198" r="2.5"/><circle cx="290" cy="194" r="2.5"/>
+  </g>
+  <g fill="#fcc419">
+    <circle cx="170" cy="190" r="1"/><circle cx="196" cy="198" r="1"/><circle cx="290" cy="194" r="1"/>
+  </g>
+
+  <!-- slunečnice -->
+  <g stroke="#2f9e44" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M46 200q-2-46 2-92M88 200q3-56 0-114M130 200q-2-40 0-82"/>
+  </g>
+  <g fill="#40c057">
+    <path d="M47 160q-18-2-22-16 14 0 22 12z"/><path d="M88 150q18-4 22-18-14 0-22 12z"/>
+    <path d="M89 178q-16 0-22-12 14-2 22 8z"/><path d="M130 170q16-2 20-14-12-1-20 10z"/>
+  </g>
+  <use href="#leto-sunflower" transform="translate(48 106)"/>
+  <use href="#leto-sunflower" transform="translate(88 84) scale(1.25)"/>
+  <use href="#leto-sunflower" transform="translate(130 116) scale(0.9)"/>
+
+  <!-- zmrzlina -->
+  <path d="M222 128h36l-18 58z" fill="#e8a75b"/>
+  <g clip-path="url(#leto-cone)" stroke="#c47f33" stroke-width="1.5">
+    <path d="M206 128l40 60M218 120l40 60M230 112l40 60M274 128l-40 60M262 120l-40 60M250 112l-40 60"/>
+  </g>
+  <circle cx="240" cy="118" r="19" fill="#ffc9de"/>
+  <path d="M221 122q4 9 9 2t10 3 10-3 9-2" fill="#ffc9de"/>
+  <circle cx="240" cy="94" r="15" fill="#b2f2bb"/>
+  <path d="M241 80q2-8 8-12" stroke="#2f9e44" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="240" cy="80" r="5.5" fill="#e03131"/>
+  <circle cx="238" cy="78" r="1.5" fill="#fff" opacity=".7"/>
+  <g stroke-width="2.4" stroke-linecap="round">
+    <path d="M230 112l3 2" stroke="#4dabf7"/><path d="M246 110l3-2" stroke="#fab005"/>
+    <path d="M238 124l1 3" stroke="#be4bdb"/><path d="M250 122l-3 2" stroke="#4dabf7"/>
+    <path d="M232 92l2 2" stroke="#f06595"/><path d="M246 98l2-2" stroke="#fab005"/>
+  </g>
+
+  <!-- motýl -->
+  <g class="butterfly">
+    <g class="wl">
+      <path d="M180 74q-14-14-18-2 0 10 18 4z" fill="#ff922b"/>
+      <path d="M180 77q-12 4-12 12 6 4 12-10z" fill="#ffa94d"/>
+    </g>
+    <g class="wr">
+      <path d="M182 74q14-14 18-2 0 10-18 4z" fill="#ff922b"/>
+      <path d="M182 77q12 4 12 12-6 4-12-10z" fill="#ffa94d"/>
+    </g>
+    <path d="M181 68v18" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M181 68l-3-5M181 68l3-5" stroke="#343a40" stroke-width="1" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -12,9 +12,9 @@
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261217';
+import { startParticles } from './particles.js?v=20261218';
 
-const ASSET_VERSION = '20261217';
+const ASSET_VERSION = '20261218';
 
 export const THEMES = {
   vanoce: {
@@ -177,6 +177,93 @@ export const THEMES = {
       'clue-border': '#faa2c1',
     },
     particles: { type: 'petal', count: 22, colors: ['#f783ac', '#faa2c1', '#fcc2d7', '#ffffff'] },
+  },
+
+  leto: {
+    name: 'Léto',
+    art: 'themes/leto.svg',
+    style: 'soft',
+    bar: '#ff922b',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #ff922b 0%, #ffc078 45%, #fff3bf 100%)',
+      'page-fg': '#4a2500',
+      'card': '#fffdf5',
+      'card-edge': '#ffe3a3',
+      'ink': '#3d2b14',
+      'muted': '#806a4a',
+      'accent': '#e8590c',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Baloo 2", "Comic Sans MS", sans-serif',
+      'title-color': '#e8590c',
+      'title-deco': '" ☀ "',
+      'title-deco-color': '#fab005',
+      'secondary': '#2b8a3e',
+      'scan-line': 'rgba(232, 89, 12, 0.25)',
+      'clue-bg': '#fff9db',
+      'clue-border': '#ffd8a8',
+    },
+    // jemný letní „chmýří“ – pomalé světlé tečky
+    particles: { type: 'petal', count: 14, colors: ['#fff3bf', '#ffe066', '#ffffff'], size: [2, 4], speed: [8, 20], opacity: [0.5, 0.9] },
+  },
+
+  les: {
+    name: 'Les',
+    art: 'themes/les.svg',
+    style: 'storybook',
+    bar: '#2b8a3e',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #2b8a3e 0%, #69a85a 50%, #d3ecc5 100%)',
+      'page-fg': '#ffffff',
+      'card': '#fbfdf7',
+      'card-edge': '#b2d8a3',
+      'card-inner': '#dcebd0',
+      'ink': '#22311f',
+      'muted': '#5e6f57',
+      'accent': '#2b8a3e',
+      'accent-fg': '#fff',
+      'error': '#b5442f',
+      'ok': '#2b8a3e',
+      'font-title': '"Merienda", Georgia, serif',
+      'title-color': '#2b6a30',
+      'title-deco': '" ♣ "',
+      'title-deco-color': '#74b816',
+      'secondary': '#7a5a2a',
+      'scan-line': 'rgba(43, 138, 62, 0.25)',
+      'clue-bg': '#f1f8e9',
+      'clue-border': '#b2d8a3',
+      'card-shadow': 'rgba(20, 60, 30, 0.3)',
+    },
+    particles: { type: 'leaf', count: 10, colors: ['#74b816', '#94d82d', '#5c940d', '#c0eb75'], speed: [15, 35] },
+  },
+
+  more: {
+    name: 'Moře',
+    art: 'themes/more.svg',
+    style: 'soft',
+    bar: '#1971c2',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #1971c2 0%, #4dabf7 55%, #d0ebff 100%)',
+      'page-fg': '#ffffff',
+      'card': '#ffffff',
+      'card-edge': '#c5e3f6',
+      'ink': '#1c2b3a',
+      'muted': '#5b6f80',
+      'accent': '#1971c2',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Baloo 2", "Comic Sans MS", sans-serif',
+      'title-color': '#1864ab',
+      'title-deco': '" ⚓ "',
+      'title-deco-color': '#ff8787',
+      'secondary': '#0c8599',
+      'scan-line': 'rgba(25, 113, 194, 0.25)',
+      'clue-bg': '#e7f5ff',
+      'clue-border': '#a5d8ff',
+    },
+    particles: { type: 'bubble', count: 16 },
   },
 };
 

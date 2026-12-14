@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* sova občas mrkne, liška vrtí ocasem */
+    .lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 5s infinite; }
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(0); }
+      94%           { transform: scaleY(1); }
+    }
+    .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: wag 3s ease-in-out infinite; }
+    @keyframes wag { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+    @media (prefers-reduced-motion: reduce) { .lid, .tail { animation: none; } }
+  </style>
+  <defs>
+    <path id="les-pine" d="M0-60l-18 26h8l-14 22h9l-15 22h60l-15-22h9l-14-22h8z"/>
+    <clipPath id="les-frame"><rect width="320" height="210" rx="16"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#les-frame)">
+  <!-- ranní les -->
+  <rect width="320" height="210" rx="16" fill="#e3f1dc"/>
+  <g fill="#fff9db" opacity=".7">
+    <path d="M150 0h26l-58 210h-18z"/><path d="M196 0h12l-40 210h-10z"/>
+  </g>
+  <g fill="#a9cdb0">
+    <use href="#les-pine" transform="translate(22 124) scale(1.1)"/>
+    <use href="#les-pine" transform="translate(120 116) scale(1.2)"/>
+    <use href="#les-pine" transform="translate(176 124)"/>
+    <use href="#les-pine" transform="translate(306 120) scale(1.1)"/>
+  </g>
+  <path d="M0 150q160-22 320 0v60H0z" fill="#8bbf6a"/>
+  <path d="M0 184q150-14 320 4v22H0z" fill="#6a9f4b"/>
+
+  <!-- strom se sovou -->
+  <path d="M262 190V34h22v156z" fill="#7a4e2d"/>
+  <path d="M268 60v30M276 110v40" stroke="#5e3a1f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M262 98L208 92v7l54 7z" fill="#7a4e2d"/>
+  <g fill="#2b8a3e">
+    <circle cx="258" cy="26" r="22"/><circle cx="290" cy="22" r="24"/><circle cx="312" cy="44" r="18"/><circle cx="276" cy="4" r="20"/>
+  </g>
+  <g>
+    <path d="M216 64l2-10 7 6z" fill="#8a5a36"/>
+    <path d="M240 64l-2-10-7 6z" fill="#8a5a36"/>
+    <ellipse cx="228" cy="78" rx="14" ry="17" fill="#a0704a"/>
+    <ellipse cx="228" cy="85" rx="8" ry="10" fill="#ecd2a6"/>
+    <path d="M223 82l2 2 2-2M229 86l2 2 2-2M224 90l2 2 2-2" fill="none" stroke="#c9a873" stroke-width="1"/>
+    <circle cx="222.5" cy="72" r="5.5" fill="#fff"/><circle cx="233.5" cy="72" r="5.5" fill="#fff"/>
+    <circle cx="223" cy="72.5" r="2.6" fill="#222"/><circle cx="233" cy="72.5" r="2.6" fill="#222"/>
+    <rect class="lid" x="217" y="66.5" width="11" height="11" rx="5.5" fill="#a0704a"/>
+    <rect class="lid" x="228" y="66.5" width="11" height="11" rx="5.5" fill="#a0704a"/>
+    <path d="M226 76h4l-2 4z" fill="#f59f00"/>
+    <path d="M223 94v-2M226 94v-2M230 94v-2M233 94v-2" stroke="#f59f00" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- přední smrky -->
+  <rect x="26" y="170" width="8" height="18" fill="#5e3a1f"/>
+  <use href="#les-pine" transform="translate(30 168) scale(1.4)" fill="#2b8a3e"/>
+
+  <!-- liška -->
+  <path class="tail" d="M92 192q32 0 28-28-4 16-28 16z" fill="#e8590c"/>
+  <path d="M112 182q8-6 8-18-2 10-10 14z" fill="#fff4e6"/>
+  <path d="M62 194q-4-34 14-46 18 12 14 46z" fill="#f76707"/>
+  <path d="M70 194q0-24 6-34 6 10 6 34z" fill="#fff4e6"/>
+  <path d="M62 134l-4-16 12 8h12l12-8-4 16q-4 14-14 16-10-2-14-16z" fill="#f76707"/>
+  <path d="M62 124l-1-4 5 3zM90 124l1-4-5 3z" fill="#5c2c00"/>
+  <path d="M68 142q8 10 16 0-8-5-16 0z" fill="#fff4e6"/>
+  <circle cx="76" cy="146" r="2.2" fill="#222"/>
+  <circle cx="70.5" cy="135" r="1.9" fill="#222"/><circle cx="81.5" cy="135" r="1.9" fill="#222"/>
+
+  <!-- hříbky a tráva -->
+  <rect x="145" y="178" width="10" height="16" rx="4" fill="#f1e3c8"/>
+  <path d="M137 180q13-22 26 0z" fill="#8b4513"/>
+  <rect x="168" y="184" width="7" height="11" rx="3" fill="#f1e3c8"/>
+  <path d="M163 186q8.5-15 17 0z" fill="#a0522d"/>
+  <g stroke="#2f9e44" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M132 196l-3-10M136 196v-12M140 196l3-9M188 198l-2-9M192 198v-11M196 198l3-8M290 196l-2-10M294 196v-12M298 196l3-9"/>
+  </g>
+  </g>
+</svg>
