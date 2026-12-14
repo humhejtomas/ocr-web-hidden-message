@@ -7,26 +7,48 @@
   <style>
     body { font-family: Georgia, "Times New Roman", serif; max-width: 16cm; margin: 2cm auto; padding: 0 1cm; }
     p { font-size: 13pt; line-height: 1.6; text-align: justify; hyphens: none; }
-    nav { font-family: system-ui, sans-serif; margin-bottom: 2em; }
+    nav, form, .error { font-family: system-ui, sans-serif; }
+    nav { margin-bottom: 2em; }
+    .error { color: #a3201a; }
     @media print { nav { display: none; } body { margin: 0 auto; } }
   </style>
 </head>
 <body>
-  <nav id="nav"></nav>
-  <p id="text"></p>
+  <nav>
+    <form id="form">
+      <label for="name">Název hry:</label>
+      <input id="name" name="hra" required autocapitalize="none" spellcheck="false">
+      <button type="submit">Zobrazit</button>
+      <button type="button" id="print" hidden>Vytisknout</button>
+    </form>
+    <p id="error" class="error" hidden></p>
+  </nav>
+  <div id="text"></div>
   <script type="module">
-    import { GAMES } from './js/games.js';
-    import { plainText, normalizeName } from './js/matcher.js';
+    import { loadGame, GameNotFoundError } from './js/game-loader.js?v=20261214';
+    import { plainText } from './js/matcher.js?v=20261214';
 
-    const key = new URLSearchParams(location.search).get('hra');
-    const entry = Object.entries(GAMES).find(([k]) => normalizeName(k) === normalizeName(key || ''));
-    const nav = document.getElementById('nav');
-    if (entry) {
-      document.getElementById('text').textContent = plainText(entry[1].text).trim().replace(/\s+/g, ' ');
-      nav.innerHTML = '<button onclick="print()">Vytisknout</button> <a href="tisk.html">← seznam her</a>';
-    } else {
-      nav.innerHTML = '<p>Vyberte hru k vytištění:</p><ul>' + Object.entries(GAMES)
-        .map(([k, g]) => `<li><a href="?hra=${encodeURIComponent(normalizeName(k))}">${g.title}</a></li>`).join('') + '</ul>';
+    const name = new URLSearchParams(location.search).get('hra');
+    document.getElementById('print').addEventListener('click', () => print());
+
+    if (name) {
+      document.getElementById('name').value = name;
+      try {
+        const game = await loadGame(name);
+        const out = document.getElementById('text');
+        // Odstavce oddělené prázdným řádkem zůstanou odstavci.
+        for (const para of plainText(game.text).split(/\n\s*\n/)) {
+          const p = document.createElement('p');
+          p.textContent = para.trim().replace(/\s+/g, ' ');
+          out.appendChild(p);
+        }
+        document.title = `${game.title} – tisk stránky`;
+        document.getElementById('print').hidden = false;
+      } catch (err) {
+        const e = document.getElementById('error');
+        e.textContent = err instanceof GameNotFoundError ? 'Hra s tímto názvem neexistuje.' : err.message;
+        e.hidden = false;
+      }
     }
   </script>
 </body>

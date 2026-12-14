@@ -21,7 +21,8 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | Soubor | Co dělá |
 |---|---|
 | [index.html](index.html) | Aplikace pro hráče |
-| [js/games.js](js/games.js) | **Definice her** – sem přidáváte nové hry |
+| [games/](games/) | **Hry** – každá hra je jeden soubor `<nazev>.json` |
+| [js/game-loader.js](js/game-loader.js) | Načtení hry podle názvu, nápověda „Kde hledat“ |
 | [js/matcher.js](js/matcher.js) | Porovnání textu a výpočet zvýraznění |
 | [js/app.js](js/app.js) | Uživatelské rozhraní, foto, OCR, animace zvýrazňovače |
 | [tisk.html](tisk.html) | Vytiskne text hry (bez tajenky) – pro výrobu papírové stránky nebo testování |
@@ -29,24 +30,36 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 
 ## Přidání hry
 
-V [js/games.js](js/games.js) přidejte položku. Tajenku označte hranatými závorkami:
+Každá hra je soubor v [games/](games/). Název souboru vznikne z názvu hry:
+malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/moje-hra.json`).
 
-```js
-'moje-hra': {
-  title: 'Moje hra',
-  solved: 'Přečtěte zvýrazněná slova.',   // nepovinné
-  minCoverage: 0.5,                        // nepovinné
-  theme: 'vanoce',                         // nepovinné – vlastní vzhled (css/style.css)
-  hint: 'Název knihy. Strana 12',          // nepovinné – kde hledat
-  text: `
-    Celý text stránky, [slovo] se zvýrazní celé,
-    ve slově s[l]ovo jen jedno písmeno, [dvě slova] obě.
-  `,
-},
+```json
+{
+  "title": "Moje hra",
+  "book": "Název knihy",
+  "page": 12,
+  "secret": "Hledej ve skříni",
+  "theme": "vanoce",
+  "image": null,
+  "solved": "Složte zvýrazněná písmena dohromady",
+  "text": "Celý text stránky, [slovo] se zvýrazní celé,\nve slově s[l]ovo jen jedno písmeno, [dvě slova] obě."
+}
 ```
+
+| Pole | Význam |
+|---|---|
+| `title` | Název hry, jak se zobrazí hráči |
+| `book`, `page` | Nápověda „Kde hledat“ (např. „Název knihy. Strana 12“) |
+| `secret` | Znění tajenky – označená místa v textu ho musí popořadě dávat (kontroluje [test.html](test.html)) |
+| `theme` | Vizuální motiv (`vanoce`, `vtipy`, `zviratka`); bez něj detektivní vzhled |
+| `image` | Zatím nepoužito (vlastní obrázek ke hře) |
+| `solved` | Zpráva po odhalení tajenky (nepovinné) |
+| `minCoverage` | Kolik textu musí OCR poznat, výchozí 0.5 = 50 % (nepovinné) |
+| `text` | Text stránky; tajenku označte hranatými závorkami, odstavce oddělte `\n\n` |
 
 Hráč pak zadá „Moje hra“ (na velikosti písmen a diakritice nezáleží).
 Přímý odkaz, třeba do QR kódu: `https://…/?hra=moje-hra`.
+Novou hru přidejte i do seznamu `PUBLISHED` v [test.html](test.html), ať se kontroluje.
 
 Text přepište přesně podle stránky, kterou budou hráči fotit – zalomení řádků
 ani interpunkce nevadí, slova ale musí odpovídat.
@@ -65,9 +78,15 @@ Fotoaparát přes `<input capture>` funguje i bez HTTPS, ale na mobilu je stejn�
 potřeba web někde vystavit. Nejjednodušší je **GitHub Pages**: v nastavení
 repozitáře → Pages → Deploy from branch → `main` / root.
 
+Soubor `.nojekyll` vypíná sestavování přes Jekyll – web se jen zkopíruje, nasazení
+je rychlejší. Hry se načítají s `cache: 'no-store'`; GitHub Pages ale soubory drží
+až 10 minut ve své mezipaměti, takže nová hra se může objevit se zpožděním.
+Při změně kódu zvyšte verzi `?v=…` v [index.html](index.html) i v importech
+v `js/*.js`, `tisk.html` a `test.html`, aby prohlížeče nenačítaly starý kód.
+
 ## Omezení
 
-- Texty her a tajenky jsou ve zdrojovém kódu, zvídavý hráč je tedy může najít.
+- Texty her a tajenky jsou veřejné soubory v `games/`, zvídavý hráč je tedy může najít.
   Pro rodinnou nebo školní hru to obvykle nevadí.
 - Zvýraznění jsou obdélníky rovnoběžné s okraji fotky; u hodně šikmých fotek
   budou mírně mimo.

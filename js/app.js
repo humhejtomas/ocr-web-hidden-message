@@ -1,5 +1,7 @@
-import { GAMES } from './games.js';
-import { matchGame, normalizeName } from './matcher.js';
+// Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
+// Při změně kódu zvyšte ve všech importech i v index.html.
+import { matchGame } from './matcher.js?v=20261214';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261214';
 
 const MAX_IMAGE_SIDE = 2400;   // větší fotky se zmenší (rychlejší OCR)
 const params = new URLSearchParams(location.search);
@@ -11,9 +13,6 @@ const screens = ['start', 'capture', 'camera', 'processing', 'result'];
 let game = null;
 let workerPromise = null;
 let onProgress = () => {};
-
-// Hry podle normalizovaného názvu.
-const gamesByName = new Map(Object.entries(GAMES).map(([k, g]) => [normalizeName(k), g]));
 
 function show(name) {
   for (const s of screens) $(`screen-${s}`).hidden = s !== name;
@@ -220,29 +219,49 @@ function setTheme(theme) {
   if (theme) document.body.dataset.theme = theme;
   else delete document.body.dataset.theme;
   // barva lišty prohlížeče na mobilu
-  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b', kuzlatko: '#bfe3f7' };
+  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b', zviratka: '#bfe3f7' };
   document.querySelector('meta[name="theme-color"]').content = barCol[theme] || '#1a1816';
 }
 
-function selectGame(name) {
-  const g = gamesByName.get(normalizeName(name));
-  if (!g) {
-    $('start-error').textContent = 'Takový případ v archivu nemáme. Zkontroluj krycí název.';
-    $('start-error').hidden = false;
-    setTheme(null);
-    show('start');
-    return;
+function showStartError(text) {
+  $('start-error').textContent = text;
+  $('start-error').hidden = false;
+  setTheme(null);
+  show('start');
+}
+
+/** Načte hru podle názvu a otevře obrazovku s focením. Vrací true, když se povedlo. */
+async function selectGame(name) {
+  const submit = $('game-form').querySelector('button[type="submit"]');
+  const label = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = 'Otevírám spis…';
+  $('start-error').hidden = true;
+
+  let g;
+  try {
+    g = await loadGame(name);
+  } catch (err) {
+    showStartError(err instanceof GameNotFoundError
+      ? 'Takový případ v archivu nemáme. Zkontroluj krycí název a zkus to znovu.'
+      : err.message);
+    return false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = label;
   }
+
   game = g;
   setTheme(g.theme);
-  $('start-error').hidden = true;
-  $('game-title').textContent = g.title;
-  $('game-hint-text').textContent = g.hint || '';
-  $('game-hint').hidden = !g.hint;
+  $('game-title').textContent = g.title || '';
+  const hint = gameHint(g);
+  $('game-hint-text').textContent = hint;
+  $('game-hint').hidden = !hint;
   const url = new URL(location.href);
-  url.searchParams.set('hra', normalizeName(name));
+  url.searchParams.set('hra', g.slug);
   history.replaceState(null, '', url);
   show('capture');
+  return true;
   // Čtečka textu se záměrně NEnačítá předem: zabírá hodně paměti a telefon by
   // pak při otevření fotoaparátu mohl prohlížeč na pozadí ukončit.
 }
@@ -375,12 +394,14 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
 // Přímý odkaz na hru, např. z QR kódu: ?hra=vanoce
 if (params.get('hra')) {
   $('game-name').value = params.get('hra');
-  selectGame(params.get('hra'));
-  if (cameraWasKilled && game) {
-    $('lang-status').textContent =
-      'Telefon během focení zavřel prohlížeč a fotka se ztratila. Zkuste to znovu, ' +
-      'případně stránku nejdřív vyfoťte běžným fotoaparátem a pak ji vyberte z galerie.';
-  }
+  show('start');   // dokud se hra načítá
+  selectGame(params.get('hra')).then(ok => {
+    if (ok && cameraWasKilled) {
+      $('lang-status').textContent =
+        'Telefon během focení zavřel prohlížeč a fotka se ztratila. Zkuste to znovu, ' +
+        'případně stránku nejdřív vyfoťte běžným fotoaparátem a pak ji vyberte z galerie.';
+    }
+  });
 } else {
   show('start');
 }

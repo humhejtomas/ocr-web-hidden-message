@@ -12,7 +12,11 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar } from './js/matcher.js';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261214';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261214';
+
+    // Hry v games/, které se mají zkontrolovat (doplňte při přidání hry).
+    const PUBLISHED = ['vanoce', 'pizduch', 'kuzlatko'];
 
     // Testovací texty (nejsou mezi hrami pro hráče).
     const GAMES = {
@@ -149,6 +153,47 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       eq(r.missing, []);
       eq(r.highlights.length, 4);
     });
+
+    test('název hry → název souboru', () => {
+      eq(gameSlug('Kůzlátko'), 'kuzlatko');
+      eq(gameSlug('Pižďuch'), 'pizduch');
+      eq(gameSlug(' Moje nová hra '), 'moje-nova-hra');
+      eq(gameSlug('../tajne'), 'tajne');
+    });
+
+    test('nápověda Kde hledat', () => {
+      eq(gameHint({ book: 'Příběhy. Kůzlátko.', page: 72 }), 'Příběhy. Kůzlátko. Strana 72');
+      eq(gameHint({ book: 'Vtipy pro děti 4', page: 72 }), 'Vtipy pro děti 4. Strana 72');
+      eq(gameHint({}), '');
+    });
+
+    test('kontrola tajenky v textu', () => {
+      eq(markedSecret('za[hl]édli v[ed]le [Mám] [dvě slova]'), 'hledmámdvěslova');
+      eq(compactSecret('Hledej ve vaně!'), 'hledejvevaně');
+    });
+
+    async function testAsync(name, fn) {
+      const li = document.createElement('li');
+      try { await fn(); li.className = 'pass'; li.textContent = '✓ ' + name; }
+      catch (e) { failed++; li.className = 'fail'; li.textContent = '✗ ' + name + ': ' + e.message; console.error(e); }
+      out.appendChild(li);
+    }
+
+    await testAsync('neexistující hra hlásí „nenalezeno“', async () => {
+      try { await loadGame('tahle-hra-neexistuje'); throw new Error('načetla se'); }
+      catch (e) { assert(e instanceof GameNotFoundError, e.message); }
+    });
+
+    for (const slug of PUBLISHED) {
+      await testAsync(`hra „${slug}“: načte se a tajenka sedí`, async () => {
+        const g = await loadGame(slug);
+        assert(g.title && g.book && g.page && g.secret && g.theme, 'chybí povinné pole');
+        eq(markedSecret(g.text), compactSecret(g.secret), 'označená písmena vs. secret:');
+        const r = matchGame(g.text, fakeOcr(g.text));
+        assert(r.ok, 'stránka nerozpoznána');
+        eq(r.missing, []);
+      });
+    }
 
     const summary = document.createElement('h2');
     summary.textContent = failed ? `Selhalo: ${failed}` : 'Vše v pořádku';

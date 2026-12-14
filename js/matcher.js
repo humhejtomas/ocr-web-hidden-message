@@ -54,6 +54,16 @@ export function parseGameText(text) {
   return tokens;
 }
 
+/** Tajenka bez mezer a interpunkce, malými písmeny (diakritika zůstává). */
+export function compactSecret(s) {
+  return (s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/** Co je v textu označené hranatými závorkami, spojené dohromady (malými písmeny). */
+export function markedSecret(text) {
+  return compactSecret([...(text || '').matchAll(/\[([^\]]*)\]/g)].map(m => m[1]).join(''));
+}
+
 /** Text hry bez značek – pro tisk. */
 export function plainText(text) {
   return text.replace(/[[\]]/g, '');
