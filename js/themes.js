@@ -12,9 +12,9 @@
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261216';
+import { startParticles } from './particles.js?v=20261217';
 
-const ASSET_VERSION = '20261216';
+const ASSET_VERSION = '20261217';
 
 export const THEMES = {
   vanoce: {
@@ -96,6 +96,87 @@ export const THEMES = {
       'card-shadow': 'rgba(47, 74, 42, 0.25)',
     },
     particles: null,
+  },
+
+  zima: {
+    name: 'Zima',
+    art: 'themes/zima.svg',
+    style: 'soft',
+    cap: 'snow',
+    bar: '#3f78b5',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #3f78b5 0%, #7fb2e0 55%, #d6eaf8 100%)',
+      'page-fg': '#ffffff',
+      'card': '#ffffff',
+      'card-edge': '#d3e4f2',
+      'ink': '#1f2d3d',
+      'muted': '#5f7387',
+      'accent': '#2f74c0',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Baloo 2", "Comic Sans MS", sans-serif',
+      'title-color': '#2f74c0',
+      'secondary': '#4a90c2',
+      'scan-line': 'rgba(47, 116, 192, 0.25)',
+      'clue-bg': '#eef6fc',
+      'clue-border': '#a9c9e6',
+    },
+    particles: { type: 'snow', count: 45, size: [1.5, 3.8] },
+  },
+
+  podzim: {
+    name: 'Podzim',
+    art: 'themes/podzim.svg',
+    style: 'soft',
+    bar: '#8a4b24',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #8a4b24 0%, #c8703f 50%, #f0b47a 100%)',
+      'page-fg': '#fff4e6',
+      'card': '#fff8ee',
+      'card-edge': '#ecd3b4',
+      'ink': '#3b2a20',
+      'muted': '#7d6450',
+      'accent': '#c4521c',
+      'accent-fg': '#fff',
+      'error': '#b3262e',
+      'ok': '#2f6b3b',
+      'font-title': '"Merienda", Georgia, serif',
+      'title-color': '#a3401a',
+      'secondary': '#7a5a2a',
+      'scan-line': 'rgba(196, 82, 28, 0.25)',
+      'clue-bg': '#fdf0df',
+      'clue-border': '#e0b98c',
+    },
+    particles: { type: 'leaf', count: 16, colors: ['#e8590c', '#f08c00', '#fab005', '#c92a2a', '#a0522d'] },
+  },
+
+  jaro: {
+    name: 'Jaro',
+    art: 'themes/jaro.svg',
+    style: 'soft',
+    bar: '#74c69d',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #74c69d 0%, #b7e4c7 50%, #fdf2f8 100%)',
+      'page-fg': '#1b4332',
+      'card': '#ffffff',
+      'card-edge': '#d8f3dc',
+      'ink': '#2f3b2a',
+      'muted': '#5c6b57',
+      'accent': '#d6336c',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Caveat", "Comic Sans MS", cursive',
+      'title-color': '#d6336c',
+      'title-deco': '" ❀ "',
+      'title-deco-color': '#f783ac',
+      'secondary': '#2b8a3e',
+      'scan-line': 'rgba(214, 51, 108, 0.22)',
+      'clue-bg': '#fff0f6',
+      'clue-border': '#faa2c1',
+    },
+    particles: { type: 'petal', count: 22, colors: ['#f783ac', '#faa2c1', '#fcc2d7', '#ffffff'] },
   },
 };
 

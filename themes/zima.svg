@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* červenka na větvičce pokyvuje hlavou */
+    .robin { transform-box: view-box; transform-origin: 212px 100px; animation: bob 2.6s ease-in-out infinite; }
+    @keyframes bob { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-10deg); } 90% { transform: rotate(4deg); } }
+    @media (prefers-reduced-motion: reduce) { .robin { animation: none; } }
+  </style>
+  <!-- obloha -->
+  <rect width="320" height="210" rx="16" fill="#dcecf8"/>
+  <circle cx="268" cy="40" r="18" fill="#fff6d5"/>
+  <circle cx="268" cy="40" r="26" fill="#fff6d5" opacity=".35"/>
+  <!-- vločky na obloze -->
+  <g stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+    <path d="M40 30v12M34 36h12M36 32l8 8M44 32l-8 8"/>
+    <path d="M120 22v8M116 26h8"/>
+    <path d="M196 44v10M191 49h10M192 45l8 8M200 45l-8 8"/>
+    <path d="M300 92v8M296 96h8"/>
+  </g>
+  <!-- vzdálené kopce a sníh -->
+  <path d="M0 150q60-30 120-10t120-10 80 10v70H0z" fill="#eef6fc"/>
+  <path d="M0 176q90-22 180-4t140-4v42H0z" fill="#fff"/>
+
+  <!-- zasněžené stromky -->
+  <g>
+    <path d="M18 176l24-56 24 56z" fill="#2f6b5a"/>
+    <path d="M23 148l19-46 19 46z" fill="#2f6b5a"/>
+    <path d="M29 122l13-36 13 36z" fill="#2f6b5a"/>
+    <path d="M22 168q10-6 20 0 10-6 20 0l-4-8q-8 4-16 0-8 4-16 0z" fill="#fff"/>
+    <path d="M27 141q7-5 15 0 8-5 15 0l-3-7q-6 3-12 0-6 3-12 0z" fill="#fff"/>
+    <path d="M33 104l9-18 9 18q-4-3-9 0-5-3-9 0z" fill="#fff"/>
+    <rect x="39" y="176" width="6" height="8" fill="#6b4a33"/>
+  </g>
+  <g>
+    <path d="M262 178l22-50 22 50z" fill="#2f6b5a"/>
+    <path d="M267 152l17-42 17 42z" fill="#2f6b5a"/>
+    <path d="M272 128l12-32 12 32z" fill="#2f6b5a"/>
+    <path d="M266 170q9-5 18 0 9-5 18 0l-3-7q-8 4-15 0-7 4-15 0z" fill="#fff"/>
+    <path d="M276 112l8-16 8 16q-4-3-8 0-4-3-8 0z" fill="#fff"/>
+  </g>
+
+  <!-- sněhulák -->
+  <g stroke="#b8d4ea" stroke-width="2">
+    <circle cx="160" cy="166" r="34" fill="#fff"/>
+    <circle cx="160" cy="118" r="24" fill="#fff"/>
+    <circle cx="160" cy="83" r="17" fill="#fff"/>
+  </g>
+  <path d="M130 176a34 34 0 0 0 60 0q-30 12-60 0z" fill="#e3eef8"/>
+  <!-- ruce z větviček -->
+  <g stroke="#7a4e2d" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M138 116l-26-16M120 105l-4-10M118 104l-10 2"/>
+    <path d="M182 116l26-14M200 106l2-10"/>
+  </g>
+  <!-- knoflíky -->
+  <circle cx="160" cy="112" r="2.8" fill="#2b2b2b"/>
+  <circle cx="160" cy="126" r="2.8" fill="#2b2b2b"/>
+  <circle cx="160" cy="156" r="3" fill="#2b2b2b"/>
+  <!-- obličej -->
+  <circle cx="154" cy="80" r="2.4" fill="#2b2b2b"/>
+  <circle cx="166" cy="80" r="2.4" fill="#2b2b2b"/>
+  <path d="M160 85l17 4-17 3z" fill="#f08c00"/>
+  <g fill="#2b2b2b">
+    <circle cx="153" cy="91" r="1.4"/><circle cx="157" cy="93.5" r="1.4"/>
+    <circle cx="163" cy="93.5" r="1.4"/><circle cx="167" cy="91" r="1.4"/>
+  </g>
+  <circle cx="149" cy="87" r="3.5" fill="#ff8fab" opacity=".45"/>
+  <circle cx="171" cy="87" r="3.5" fill="#ff8fab" opacity=".45"/>
+  <!-- klobouk -->
+  <rect x="148" y="44" width="24" height="24" rx="3" fill="#3b3b5c"/>
+  <rect x="148" y="59" width="24" height="5" fill="#d6336c"/>
+  <rect x="141" y="66" width="38" height="5" rx="2.5" fill="#3b3b5c"/>
+  <!-- šála -->
+  <path d="M141 97q19 10 38 0l1 8q-20 11-40 0z" fill="#d6336c"/>
+  <path d="M167 104l8 22-9 3-6-21z" fill="#d6336c"/>
+  <path d="M148 101l-1 7M156 103v8M164 103v8M172 101l1 7M168 116l8-2M171 123l7-2" stroke="#fff" stroke-width="2" opacity=".8"/>
+
+  <!-- červenka -->
+  <g class="robin">
+    <ellipse cx="212" cy="96" rx="9" ry="7" fill="#8d6e63"/>
+    <path d="M202 96l-7-4 1 6z" fill="#6d4c41"/>
+    <circle cx="219" cy="91" r="5" fill="#8d6e63"/>
+    <path d="M213 93a6 6 0 0 0 7 7q-6 1-7-7z" fill="#e8590c"/>
+    <circle cx="214" cy="98" r="5" fill="#e8590c"/>
+    <path d="M223 90l5 1.5-5 1.5z" fill="#f2a900"/>
+    <circle cx="220.5" cy="89.5" r="1.2" fill="#2b2b2b"/>
+  </g>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* list se snáší ze stromu k zemi */
+    .falling { transform-box: fill-box; transform-origin: center; animation: fall 5s ease-in-out infinite; }
+    @keyframes fall {
+      0%   { transform: translate(0, 0) rotate(0); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translate(-26px, 40px) rotate(120deg); }
+      90%  { opacity: 1; }
+      100% { transform: translate(-10px, 80px) rotate(240deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .falling { animation: none; } }
+  </style>
+  <defs>
+    <path id="leaf" d="M0-7q6 3 0 14-6-11 0-14z"/>
+  </defs>
+  <!-- obloha -->
+  <rect width="320" height="210" rx="16" fill="#fdebd3"/>
+  <circle cx="58" cy="46" r="18" fill="#ffd8a8"/>
+  <g fill="#fff" opacity=".9">
+    <ellipse cx="128" cy="36" rx="22" ry="8"/><ellipse cx="140" cy="30" rx="12" ry="8"/>
+  </g>
+  <!-- kopec a zem -->
+  <path d="M0 160q90-30 180-10t140-4v64H0z" fill="#e6b980"/>
+  <path d="M0 178q100-18 200-4t120-2v38H0z" fill="#c9a26b"/>
+
+  <!-- strom -->
+  <path d="M208 180l4-68-9-12 6-2 7 10 8-12 6 3-10 15 2 66z" fill="#7a4e2d"/>
+  <g>
+    <circle cx="200" cy="86" r="30" fill="#e8590c"/>
+    <circle cx="236" cy="80" r="32" fill="#f08c00"/>
+    <circle cx="218" cy="58" r="30" fill="#fab005"/>
+    <circle cx="252" cy="102" r="22" fill="#d9480f"/>
+    <circle cx="186" cy="108" r="20" fill="#f76707"/>
+    <circle cx="226" cy="104" r="18" fill="#e8590c"/>
+  </g>
+  <g fill="#fff" opacity=".25">
+    <circle cx="206" cy="50" r="8"/><circle cx="238" cy="66" r="6"/><circle cx="192" cy="80" r="5"/>
+  </g>
+  <g transform="translate(178 128)"><use href="#leaf" class="falling" fill="#d9480f"/></g>
+
+  <!-- listí na zemi -->
+  <g>
+    <use href="#leaf" transform="translate(30 186) rotate(70)" fill="#e8590c"/>
+    <use href="#leaf" transform="translate(240 190) rotate(-40)" fill="#fab005"/>
+    <use href="#leaf" transform="translate(270 182) rotate(20)" fill="#c92a2a"/>
+    <use href="#leaf" transform="translate(296 194) rotate(100)" fill="#f08c00"/>
+    <use href="#leaf" transform="translate(110 196) rotate(-80)" fill="#d9480f"/>
+  </g>
+
+  <!-- dýně -->
+  <g stroke="#c2410c" stroke-width="1.5">
+    <ellipse cx="54" cy="172" rx="18" ry="13" fill="#f76707"/>
+    <path d="M54 159v26M44 161q-6 11 0 22M64 161q6 11 0 22" fill="none"/>
+  </g>
+  <path d="M54 159q0-7 5-9" stroke="#2f6b3b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g stroke="#c2410c" stroke-width="1.2">
+    <ellipse cx="84" cy="180" rx="11" ry="8" fill="#fd7e14"/>
+    <path d="M84 172v16M78 173q-4 7 0 14M90 173q4 7 0 14" fill="none"/>
+  </g>
+  <path d="M84 172q0-5 3-6" stroke="#2f6b3b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+  <!-- muchomůrka -->
+  <path d="M128 182v-16q0-3 4-3h4q4 0 4 3v16z" fill="#fff4e6" stroke="#d6b48a" stroke-width="1.5"/>
+  <path d="M116 166q18-28 36 0z" fill="#e03131"/>
+  <g fill="#fff"><circle cx="127" cy="158" r="2.2"/><circle cx="137" cy="153" r="2.4"/><circle cx="144" cy="161" r="2"/></g>
+
+  <!-- ježek s jablíčkem -->
+  <path d="M154 184l2-16 6 8 4-16 6 12 6-16 6 14 6-16 6 14 6-12 4 14 6-8 2 14q-28 8-60 0z" fill="#6d4c41"/>
+  <path d="M206 170q18 4 22 12-8 6-22 4z" fill="#d7b899"/>
+  <circle cx="228" cy="182" r="2.8" fill="#2b2b2b"/>
+  <circle cx="216" cy="175" r="2" fill="#2b2b2b"/>
+  <circle cx="213" cy="181" r="3" fill="#ff8fab" opacity=".5"/>
+  <ellipse cx="170" cy="187" rx="5" ry="2.5" fill="#5d4037"/>
+  <ellipse cx="200" cy="188" rx="5" ry="2.5" fill="#5d4037"/>
+  <circle cx="182" cy="150" r="8" fill="#e03131"/>
+  <path d="M182 142q1-4 3-5" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M184 142q6-5 9 0-5 3-9 0z" fill="#2f9e44"/>
+  <circle cx="179" cy="147" r="2" fill="#fff" opacity=".5"/>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* včelka poletuje mezi tulipány */
+    .bee { transform-box: view-box; animation: buzz 6s ease-in-out infinite; }
+    @keyframes buzz {
+      0%, 100% { transform: translate(0, 0); }
+      25%      { transform: translate(-30px, 10px); }
+      50%      { transform: translate(-12px, -14px); }
+      75%      { transform: translate(18px, 6px); }
+    }
+    .wing { animation: flap 0.15s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
+    @media (prefers-reduced-motion: reduce) { .bee, .wing { animation: none; } }
+  </style>
+  <!-- obloha -->
+  <rect width="320" height="210" rx="16" fill="#eaf7ee"/>
+  <g stroke="#ffd43b" stroke-width="3" stroke-linecap="round">
+    <path d="M272 8v8M272 60v8M242 38h8M294 38h8M251 17l6 6M287 53l6 6M251 59l6-6M287 23l6-6"/>
+  </g>
+  <circle cx="272" cy="38" r="17" fill="#ffe066"/>
+  <g fill="#fff">
+    <ellipse cx="160" cy="34" rx="26" ry="10"/><ellipse cx="174" cy="26" rx="15" ry="10"/><ellipse cx="146" cy="28" rx="11" ry="8"/>
+  </g>
+  <!-- kopce -->
+  <path d="M0 158q80-32 160-10t160-6v68H0z" fill="#b2f2bb"/>
+  <path d="M0 182q160-24 320 4v24H0z" fill="#8ce99a"/>
+
+  <!-- rozkvetlý strom -->
+  <path d="M74 184l4-62-14-18 6-3 12 14 8-20 7 2-9 26 2 61z" fill="#8d5a3b"/>
+  <g>
+    <circle cx="62" cy="80" r="26" fill="#fcc2d7"/>
+    <circle cx="96" cy="72" r="28" fill="#faa2c1"/>
+    <circle cx="80" cy="52" r="26" fill="#fcc2d7"/>
+    <circle cx="112" cy="96" r="18" fill="#fcc2d7"/>
+    <circle cx="48" cy="104" r="16" fill="#faa2c1"/>
+    <circle cx="82" cy="98" r="18" fill="#ffdeeb"/>
+  </g>
+  <g fill="#f06595">
+    <circle cx="66" cy="62" r="2.5"/><circle cx="92" cy="48" r="2.5"/><circle cx="104" cy="78" r="2.5"/>
+    <circle cx="54" cy="92" r="2.5"/><circle cx="84" cy="84" r="2.5"/><circle cx="114" cy="100" r="2"/>
+    <circle cx="74" cy="104" r="2"/><circle cx="46" cy="72" r="2"/>
+  </g>
+  <g fill="#ffdeeb">
+    <ellipse cx="40" cy="186" rx="4" ry="2.4" transform="rotate(30 40 186)"/>
+    <ellipse cx="104" cy="190" rx="4" ry="2.4" transform="rotate(-20 104 190)"/>
+    <ellipse cx="128" cy="184" rx="4" ry="2.4"/>
+  </g>
+
+  <!-- tulipány -->
+  <g stroke="#2f9e44" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M178 196v-34M204 194v-40M230 196v-32M256 194v-38M282 196v-30"/>
+  </g>
+  <g fill="#51cf66">
+    <path d="M178 186q-12-4-12-16 8 4 12 12z"/><path d="M204 182q12-4 12-18-8 6-12 14z"/>
+    <path d="M230 188q-11-3-12-14 8 4 12 10z"/><path d="M256 184q12-5 11-18-8 6-11 14z"/>
+    <path d="M282 188q-10-4-11-14 7 3 11 10z"/>
+  </g>
+  <path d="M178 164q-10-2-10-16l5 5 5-7 5 7 5-5q0 14-10 16z" fill="#e03131"/>
+  <path d="M204 156q-10-2-10-16l5 5 5-7 5 7 5-5q0 14-10 16z" fill="#fcc419"/>
+  <path d="M230 166q-10-2-10-16l5 5 5-7 5 7 5-5q0 14-10 16z" fill="#be4bdb"/>
+  <path d="M256 158q-10-2-10-16l5 5 5-7 5 7 5-5q0 14-10 16z" fill="#f06595"/>
+  <path d="M282 168q-10-2-10-16l5 5 5-7 5 7 5-5q0 14-10 16z" fill="#ff922b"/>
+
+  <!-- včelka -->
+  <g class="bee">
+    <ellipse class="wing" cx="214" cy="92" rx="5" ry="7" fill="#fff" opacity=".85" stroke="#adb5bd" stroke-width="1"/>
+    <ellipse class="wing" cx="222" cy="92" rx="5" ry="7" fill="#fff" opacity=".85" stroke="#adb5bd" stroke-width="1"/>
+    <ellipse cx="218" cy="102" rx="11" ry="8" fill="#fcc419" stroke="#2b2b2b" stroke-width="1.5"/>
+    <path d="M214 95v14M220 94.5v15" stroke="#2b2b2b" stroke-width="3"/>
+    <path d="M207 102l-5 0" stroke="#2b2b2b" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="227" cy="100" r="1.6" fill="#2b2b2b"/>
+  </g>
+</svg>

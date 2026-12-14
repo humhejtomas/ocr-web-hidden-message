@@ -1,17 +1,17 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261216';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261216';
-import { THEMES } from './themes.js?v=20261216';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261216';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261216';
+import { matchGame, compactSecret } from './matcher.js?v=20261217';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261217';
+import { THEMES } from './themes.js?v=20261217';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261217';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261217';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261216';
+} from './secret.js?v=20261217';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
-} from './github.js?v=20261216';
-import { REPO, SITE_URL } from './config.js?v=20261216';
+} from './github.js?v=20261217';
+import { REPO, SITE_URL } from './config.js?v=20261217';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
