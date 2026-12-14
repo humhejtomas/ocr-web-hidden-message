@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* vlajka vlaje, kouzelné jiskry blikají, dráček pomalu dýchá */
+    .flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 1.2s ease-in-out infinite alternate; }
+    @keyframes wave { to { transform: scaleX(0.75) skewY(6deg); } }
+    .tw { animation: twinkle 2.4s ease-in-out infinite; }
+    .tw2 { animation-delay: -0.8s; }
+    .tw3 { animation-delay: -1.6s; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .dragon { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, 0.98); } }
+    @media (prefers-reduced-motion: reduce) { .flag, .tw, .dragon { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="pohadka-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <path id="pohadka-spark" d="M0-7L1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8z"/>
+  </defs>
+  <g clip-path="url(#pohadka-frame)">
+    <rect width="320" height="210" fill="#f3e8ff"/>
+
+    <!-- duha -->
+    <g fill="none" stroke-width="9" opacity=".75">
+      <path d="M110 172a110 110 0 0 1 220 0" stroke="#ff8787"/>
+      <path d="M119 172a101 101 0 0 1 202 0" stroke="#ffc078"/>
+      <path d="M128 172a92 92 0 0 1 184 0" stroke="#ffe066"/>
+      <path d="M137 172a83 83 0 0 1 166 0" stroke="#8ce99a"/>
+      <path d="M146 172a74 74 0 0 1 148 0" stroke="#74c0fc"/>
+      <path d="M155 172a65 65 0 0 1 130 0" stroke="#b197fc"/>
+    </g>
+    <g fill="#fff">
+      <ellipse cx="60" cy="30" rx="22" ry="8"/><ellipse cx="72" cy="24" rx="12" ry="8"/>
+    </g>
+
+    <!-- kopce -->
+    <path d="M0 158q80-30 160-6t160-4v62H0z" fill="#b2f2bb"/>
+
+    <!-- zámek -->
+    <rect x="190" y="110" width="60" height="62" fill="#ede4f7"/>
+    <path d="M190 110v-8h8v8h8v-8h8v8h8v-8h8v8h10v-8h10v8z" fill="#ede4f7"/>
+    <rect x="172" y="92" width="24" height="80" fill="#e5dbf3"/>
+    <rect x="244" y="92" width="24" height="80" fill="#e5dbf3"/>
+    <rect x="208" y="72" width="24" height="40" fill="#e5dbf3"/>
+    <path d="M168 92l16-34 16 34z" fill="#be4bdb"/>
+    <path d="M240 92l16-34 16 34z" fill="#be4bdb"/>
+    <path d="M204 72l16-38 16 38z" fill="#f06595"/>
+    <path d="M220 34V20" stroke="#862e9c" stroke-width="2"/>
+    <path class="flag" d="M220 20l14 4-14 4z" fill="#fcc419"/>
+    <g fill="#5f3dc4">
+      <path d="M180 120v-8q4-6 8 0v8z"/><path d="M252 120v-8q4-6 8 0v8z"/>
+      <path d="M216 96v-9q4-6 8 0v9z"/>
+    </g>
+    <g fill="#ffe066">
+      <path d="M181 119v-6q3-4 6 0v6z"/><path d="M217 95v-7q3-4 6 0v7z"/>
+    </g>
+    <path d="M211 172v-22q9-11 18 0v22z" fill="#8d5a3b"/>
+    <circle cx="225" cy="162" r="1.5" fill="#fcc419"/>
+    <path d="M211 172q-10 18-40 38h42q12-18 16-38z" fill="#ffe8cc"/>
+
+    <!-- přední kopec -->
+    <path d="M0 186q90-18 170-2q-4 12-10 26H0zM244 210q4-18 18-28 30-4 58 0v28z" fill="#8ce99a"/>
+
+    <!-- dráček -->
+    <g class="dragon">
+      <path d="M64 184q-34 4-38-18l-6-6 11 3q5 15 31 13z" fill="#51cf66"/>
+      <path d="M66 152q-22-22-8-36 2 14 14 18-2-16 10-22 0 18-6 34z" fill="#37b24d"/>
+      <path d="M58 152l-6 4 7 2zM54 162l-6 4 7 2zM54 172l-6 4 7 1z" fill="#fcc419"/>
+      <ellipse cx="76" cy="168" rx="22" ry="20" fill="#51cf66"/>
+      <ellipse cx="81" cy="172" rx="13" ry="14" fill="#d3f9d8"/>
+      <ellipse cx="66" cy="187" rx="8" ry="4" fill="#40c057"/>
+      <ellipse cx="90" cy="187" rx="8" ry="4" fill="#40c057"/>
+      <path d="M86 125l-5-11 9 6zM98 123l2-11 4 11z" fill="#fcc419"/>
+      <circle cx="94" cy="138" r="15" fill="#51cf66"/>
+      <ellipse cx="106" cy="144" rx="10" ry="8" fill="#69db7c"/>
+      <circle cx="110" cy="141" r="1.3" fill="#2b8a3e"/><circle cx="104" cy="140" r="1.3" fill="#2b8a3e"/>
+      <circle cx="92" cy="133" r="5" fill="#fff"/><circle cx="93" cy="134" r="2.6" fill="#222"/>
+      <circle cx="94" cy="133" r=".9" fill="#fff"/>
+      <circle cx="96" cy="147" r="3" fill="#ffa8a8" opacity=".7"/>
+      <path d="M101 150q6 4 12-2" fill="none" stroke="#2b8a3e" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <path d="M124 126c-3-4-9-1-6 4l6 5 6-5c3-5-3-8-6-4z" fill="#f783ac"/>
+
+    <!-- kouzelné jiskry -->
+    <g fill="#fcc419">
+      <use class="tw" href="#pohadka-spark" transform="translate(150 60)"/>
+      <use class="tw tw2" href="#pohadka-spark" transform="translate(290 112) scale(.8)"/>
+      <use class="tw tw3" href="#pohadka-spark" transform="translate(28 84) scale(.7)"/>
+    </g>
+    <g fill="#fff">
+      <use class="tw tw3" href="#pohadka-spark" transform="translate(120 34) scale(.6)"/>
+      <use class="tw tw2" href="#pohadka-spark" transform="translate(300 44) scale(.7)"/>
+    </g>
+  </g>
+</svg>

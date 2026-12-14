@@ -12,9 +12,9 @@
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261218';
+import { startParticles } from './particles.js?v=20261219';
 
-const ASSET_VERSION = '20261218';
+const ASSET_VERSION = '20261219';
 
 export const THEMES = {
   vanoce: {
@@ -264,6 +264,65 @@ export const THEMES = {
       'clue-border': '#a5d8ff',
     },
     particles: { type: 'bubble', count: 16 },
+  },
+
+  vesmir: {
+    name: 'Vesmír',
+    art: 'themes/vesmir.svg',
+    style: 'soft',
+    bar: '#0b0d24',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #0b0d24 0%, #1b1f4b 55%, #3b2f7a 100%)',
+      'page-fg': '#e9ecff',
+      'card': '#ffffff',
+      'card-edge': '#c9c4f2',
+      'ink': '#1e1b3a',
+      'muted': '#5e5a80',
+      'accent': '#5f3dc4',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Baloo 2", "Comic Sans MS", sans-serif',
+      'title-color': '#5f3dc4',
+      'title-deco': '" ★ "',
+      'title-deco-color': '#fcc419',
+      'secondary': '#1971c2',
+      'scan-line': 'rgba(95, 61, 196, 0.25)',
+      'clue-bg': '#f3f0ff',
+      'clue-border': '#b197fc',
+    },
+    particles: { type: 'star', count: 45 },
+  },
+
+  pohadka: {
+    name: 'Pohádka',
+    art: 'themes/pohadka.svg',
+    style: 'storybook',
+    bar: '#9c36b5',
+    vars: {
+      'page-bg': 'linear-gradient(180deg, #9c36b5 0%, #da77f2 45%, #fff0f6 100%)',
+      'page-fg': '#ffffff',
+      'card': '#fffaff',
+      'card-edge': '#e5c8f0',
+      'card-inner': '#f3e1f8',
+      'ink': '#33203d',
+      'muted': '#7a6385',
+      'accent': '#9c36b5',
+      'accent-fg': '#fff',
+      'error': '#c92a2a',
+      'ok': '#2b8a3e',
+      'font-title': '"Merienda", Georgia, serif',
+      'title-color': '#862e9c',
+      'title-deco': '" ✦ "',
+      'title-deco-color': '#fcc419',
+      'secondary': '#d6336c',
+      'scan-line': 'rgba(156, 54, 181, 0.25)',
+      'clue-bg': '#fdf4ff',
+      'clue-border': '#e599f7',
+      'card-shadow': 'rgba(70, 20, 90, 0.3)',
+    },
+    // kouzelné jiskry – blikají na místě
+    particles: { type: 'star', count: 25, colors: ['#fff3bf', '#fcc419', '#ffd6f5', '#ffffff'], size: [1, 2.8] },
   },
 };
 
