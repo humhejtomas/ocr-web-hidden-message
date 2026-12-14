@@ -105,6 +105,21 @@ ani interpunkce nevadí, slova ale musí odpovídat.
 
 ## Motivy
 
+| Klíč (`theme`) | Motiv | Částice |
+|---|---|---|
+| *(žádný)* | Detektivní spis (výchozí) | – |
+| `vanoce` | Vánoce | sníh |
+| `vtipy` | Vtipy (komiks) | – |
+| `zviratka` | Zvířátka (pohádková kniha) | – |
+| `zima` | Zima – sněhulák, červenka | sníh |
+| `podzim` | Podzim – ježek, dýně, muchomůrka | listí |
+| `jaro` | Jaro – rozkvetlý strom, tulipány, včelka | okvětní lístky |
+| `leto` | Léto – slunečnice, zmrzlina, motýl | letní chmýří |
+| `les` | Les – sova, liška, hříbky | zelené lístky |
+| `more` | Moře – plachetnice, rybky, krab | bublinky |
+| `vesmir` | Vesmír – raketa, planeta, ufo | blikající hvězdy |
+| `pohadka` | Pohádka – zámek, duha, dráček | kouzelné jiskry |
+
 Motiv je položka v [js/themes.js](js/themes.js) + ilustrace `themes/<motiv>.svg`.
 Ruční CSS není potřeba:
 
@@ -145,7 +160,8 @@ Soubor `.nojekyll` vypíná sestavování přes Jekyll – web se jen zkopíruje
 je rychlejší. Hry se načítají s `cache: 'no-store'`; GitHub Pages ale soubory drží
 až 10 minut ve své mezipaměti, takže nová hra se může objevit se zpožděním.
 Při změně kódu zvyšte verzi `?v=…` v [index.html](index.html) i v importech
-v `js/*.js`, `tisk.html` a `test.html`, aby prohlížeče nenačítaly starý kód.
+v `js/*.js`, `admin.html`, `tisk.html`, `test.html` a `ASSET_VERSION`
+v [js/themes.js](js/themes.js) (všude stejně), aby prohlížeče nenačítaly starý kód.
 
 ## Omezení
 
