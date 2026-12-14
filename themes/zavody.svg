@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* rychlostní čáry za auty, vlajka lehce vlaje */
+    .speed { animation: speed 1.4s linear infinite; }
+    .sp2 { animation-delay: -0.45s; }
+    .sp3 { animation-delay: -0.9s; }
+    @keyframes speed {
+      0%   { transform: translateX(6px); opacity: 0; }
+      30%  { opacity: 1; }
+      100% { transform: translateX(-16px); opacity: 0; }
+    }
+    .flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.2s ease-in-out infinite alternate; }
+    @keyframes wave { to { transform: skewY(5deg) scaleX(0.94); } }
+    @media (prefers-reduced-motion: reduce) { .speed, .flag { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="zav-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <pattern id="zav-check" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#fff"/>
+      <rect width="6" height="6" fill="#212529"/><rect x="6" y="6" width="6" height="6" fill="#212529"/>
+    </pattern>
+    <pattern id="zav-curb" width="20" height="8" patternUnits="userSpaceOnUse">
+      <rect width="20" height="8" fill="#fff"/><rect width="10" height="8" fill="#e03131"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#zav-frame)">
+    <rect width="320" height="210" fill="#f1f3f5"/>
+    <path d="M0 84h320v8H0z" fill="#dee2e6"/>
+
+    <!-- šachovnicová vlajka -->
+    <path d="M36 82V14" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
+    <path class="flag" d="M37 16h56v36H37z" fill="url(#zav-check)" stroke="#212529" stroke-width="1.5"/>
+
+    <!-- tribuna v dálce -->
+    <g fill="#ced4da">
+      <rect x="150" y="50" width="150" height="34"/>
+    </g>
+    <path d="M144 50l12-14h138l12 14z" fill="#e03131"/>
+    <g fill="#adb5bd">
+      <rect x="160" y="60" width="130" height="4"/><rect x="160" y="70" width="130" height="4"/>
+    </g>
+
+    <!-- dráha -->
+    <rect y="92" width="320" height="8" fill="url(#zav-curb)"/>
+    <rect y="100" width="320" height="86" fill="#343a40"/>
+    <rect y="186" width="320" height="8" fill="url(#zav-curb)"/>
+    <rect y="194" width="320" height="16" fill="#8ce99a"/>
+    <path d="M0 143h320" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+    <!-- startovní čára -->
+    <rect x="292" y="100" width="12" height="86" fill="url(#zav-check)"/>
+
+    <!-- červené auto (horní pruh) -->
+    <g stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+      <path class="speed" d="M50 116h22"/>
+      <path class="speed sp2" d="M42 124h28"/>
+      <path class="speed sp3" d="M54 132h18"/>
+    </g>
+    <path d="M78 134q0-12 12-14l14-2 10-8h22l12 9 16 2q8 2 8 10v3z" fill="#e03131"/>
+    <path d="M118 111h16l8 7h-30z" fill="#a5d8ff"/>
+    <rect x="96" y="124" width="18" height="4" rx="2" fill="#fff"/>
+    <circle cx="96" cy="134" r="8" fill="#212529"/><circle cx="96" cy="134" r="3" fill="#adb5bd"/>
+    <circle cx="154" cy="134" r="8" fill="#212529"/><circle cx="154" cy="134" r="3" fill="#adb5bd"/>
+
+    <!-- černobílé auto (dolní pruh) -->
+    <g stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+      <path class="speed sp2" d="M150 160h22"/>
+      <path class="speed sp3" d="M142 168h28"/>
+      <path class="speed" d="M156 176h16"/>
+    </g>
+    <path d="M178 178q0-12 12-14l14-2 10-8h22l12 9 16 2q8 2 8 10v3z" fill="#212529"/>
+    <path d="M218 155h16l8 7h-30z" fill="#a5d8ff"/>
+    <path d="M190 168h80" stroke="#fff" stroke-width="3"/>
+    <circle cx="196" cy="178" r="8" fill="#000"/><circle cx="196" cy="178" r="3" fill="#e03131"/>
+    <circle cx="254" cy="178" r="8" fill="#000"/><circle cx="254" cy="178" r="3" fill="#e03131"/>
+  </g>
+</svg>

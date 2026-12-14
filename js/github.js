@@ -5,7 +5,7 @@
 // admina. Nikdy není v kódu ani v repozitáři a nikam jinam se neposílá než
 // na api.github.com.
 
-import { REPO } from './config.js?v=20261220';
+import { REPO } from './config.js?v=20261221';
 
 const API = 'https://api.github.com';
 const TOKEN_KEY = 'skryte-vzkazy-github-token';
@@ -94,6 +94,31 @@ export async function putFile(path, contentBase64, message) {
   });
   if (!res.ok) throw new GitHubError(explain(res.status, 'zapisovat do repozitáře'), res.status);
   return res.json();
+}
+
+/** Seznam souborů ve složce repozitáře ([{ name, path, sha, type }]), prázdný když složka neexistuje. */
+export async function listDir(path) {
+  const res = await gh(`${repoPath}/contents/${path}?ref=${encodeURIComponent(REPO.branch)}`);
+  if (res.status === 404) return [];
+  if (!res.ok) throw new GitHubError(explain(res.status, 'číst repozitář'), res.status);
+  const items = await res.json();
+  return Array.isArray(items) ? items : [];
+}
+
+/**
+ * Smaže soubor. Aktuální sha si zjistí těsně před smazáním.
+ * Vrací false, když soubor už neexistuje.
+ */
+export async function deleteFile(path, message) {
+  const sha = await getFileSha(path);
+  if (!sha) return false;
+  const res = await gh(`${repoPath}/contents/${path}`, {
+    method: 'DELETE',
+    action: 'mazat v repozitáři',
+    body: { message, sha, branch: REPO.branch },
+  });
+  if (!res.ok) throw new GitHubError(explain(res.status, 'mazat v repozitáři'), res.status);
+  return true;
 }
 
 /** Bajty → base64 (po kouscích, aby to zvládlo i větší obrázek). */

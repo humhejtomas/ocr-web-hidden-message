@@ -1,17 +1,19 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261220';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261220';
-import { THEMES } from './themes.js?v=20261220';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261220';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261220';
+import { matchGame, compactSecret } from './matcher.js?v=20261221';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261221';
+import { THEMES } from './themes.js?v=20261221';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261221';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261221';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261220';
+} from './secret.js?v=20261221';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
-} from './github.js?v=20261220';
-import { REPO, SITE_URL } from './config.js?v=20261220';
+  listDir, deleteFile,
+} from './github.js?v=20261221';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261221';
+import { REPO, SITE_URL } from './config.js?v=20261221';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
@@ -49,12 +51,14 @@ async function refreshToken() {
   $('token-clear').hidden = !has;
   if (!has) {
     setStatus('token-status', 'Token zatím není vložený – bez něj nejde hru uložit.', 'warn');
+    refreshGames();
     return;
   }
   setStatus('token-status', 'Ověřuji token…');
   try {
     await checkAccess();
     setStatus('token-status', `✓ Token je uložený v tomto prohlížeči a má přístup k repozitáři ${REPO.owner}/${REPO.name}.`, 'ok');
+    refreshGames();
   } catch (err) {
     setStatus('token-status', err.message, 'error');
     $('token-form').hidden = false;
@@ -117,6 +121,110 @@ async function loadExisting(name) {
   }
 }
 
+// ---------- 2. Výpis a mazání her ----------
+
+const IMAGE_PATH = /^games\/[a-z0-9-]+\.(jpe?g|png|webp)$/i;
+let gamesRun = 0;   // číslo posledního načítání – starší výsledky se zahodí
+
+/** Načte z repozitáře všechny hry (games/*.json) a vypíše je. */
+async function refreshGames() {
+  const run = ++gamesRun;
+  const list = $('games-list');
+  if (!getToken()) {
+    list.replaceChildren();
+    setStatus('games-status', 'Seznam her se zobrazí po vložení tokenu (krok 1).', 'warn');
+    return;
+  }
+  setStatus('games-status', 'Načítám seznam her…');
+  $('games-refresh').disabled = true;
+  try {
+    const files = (await listDir('games')).filter(f => f.type === 'file' && /\.json$/i.test(f.name));
+    const games = await Promise.all(files.map(async f => {
+      const slug = f.name.replace(/\.json$/i, '');
+      try {
+        const g = JSON.parse(await getFileText(f.path));
+        return { slug, path: f.path, title: g.title || slug, book: g.book || '', page: g.page || '', image: g.image || null };
+      } catch {
+        return { slug, path: f.path, title: slug, broken: true };
+      }
+    }));
+    if (run !== gamesRun) return;
+    games.sort((a, b) => a.title.localeCompare(b.title, 'cs'));
+    list.replaceChildren(...games.map(g => gameItem(g, games)));
+    setStatus('games-status', games.length ? `Her v repozitáři: ${games.length}` : 'V repozitáři zatím není žádná hra.');
+  } catch (err) {
+    if (run !== gamesRun) return;
+    list.replaceChildren();
+    setStatus('games-status', `Seznam her se nepodařilo načíst: ${err.message}`, 'error');
+  } finally {
+    if (run === gamesRun) $('games-refresh').disabled = false;
+  }
+}
+
+function gameItem(g, all) {
+  const li = document.createElement('li');
+  const info = document.createElement('div');
+  info.className = 'info';
+  const name = document.createElement('b');
+  name.textContent = g.title;
+  const detail = document.createElement('span');
+  detail.textContent = g.broken
+    ? `${g.path} – soubor se nepodařilo přečíst`
+    : `${g.book || 'bez názvu knihy'} · strana ${g.page || '?'} · ${g.path}`;
+  info.append(name, detail);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.textContent = 'Upravit';
+  edit.disabled = !!g.broken;
+  edit.addEventListener('click', () => {
+    if (state.dirty && !confirm('Formulář obsahuje neuložené změny. Opravdu načíst jinou hru?')) return;
+    $('load-name').value = g.slug;
+    loadExisting(g.slug);
+  });
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'danger';
+  del.textContent = 'Smazat';
+  del.addEventListener('click', () => deleteGame(g, all, [edit, del]));
+  actions.append(edit, del);
+
+  li.append(info, actions);
+  return li;
+}
+
+async function deleteGame(g, all, buttons) {
+  if (!confirm(`Opravdu smazat hru „${g.title}“?\n\nSoubor ${g.path} se smaže z GitHubu. Vrátit ho půjde jen z historie repozitáře.`)) return;
+  buttons.forEach(b => { b.disabled = true; });
+  setStatus('games-status', `Mažu hru „${g.title}“…`);
+  try {
+    await deleteFile(g.path, `Smazání hry: ${g.title}`);
+    // vlastní obrázek hry smazat taky, pokud ho nepoužívá jiná hra
+    let imageNote = '';
+    if (g.image && IMAGE_PATH.test(g.image) && !all.some(o => o !== g && o.image === g.image)) {
+      try {
+        if (await deleteFile(g.image, `Smazání obrázku ke hře: ${g.title}`)) imageNote = ` i její obrázek ${g.image}`;
+      } catch (err) {
+        imageNote = `, ale obrázek ${g.image} se smazat nepodařilo (${err.message})`;
+      }
+    }
+    if (state.loadedSlug === g.slug) {
+      state.loadedSlug = null;   // formulář zůstává; uložením by vznikla hra znovu
+      setStatus('load-status', 'Načtená hra byla smazána. Formulář zůstal vyplněný – uložením by se vytvořila znovu.', 'warn');
+    }
+    await refreshGames();
+    setStatus('games-status', `✓ Hra „${g.title}“ je smazaná${imageNote}. Z webu zmizí za několik minut.`, 'ok');
+  } catch (err) {
+    console.error(err);
+    buttons.forEach(b => { b.disabled = false; });
+    setStatus('games-status', `Hru „${g.title}“ se nepodařilo smazat: ${err.message}`, 'error');
+  }
+}
+
+$('games-refresh').addEventListener('click', refreshGames);
+
 $('load-btn').addEventListener('click', () => {
   if ($('load-name').value.trim()) loadExisting($('load-name').value);
 });
@@ -126,8 +234,34 @@ $('load-name').addEventListener('keydown', e => {
 
 // ---------- 3. Fotka a čtení textu ----------
 
+// Fotka stránky i obálky používají stejnou čtečku textu – nesmí běžet dvě čtení najednou.
+let ocrBusy = false;
+const OCR_BUTTONS = ['photo-camera', 'photo-file', 'cover-photo'];
+function setOcrBusy(busy) {
+  ocrBusy = busy;
+  for (const id of OCR_BUTTONS) {
+    $(id).disabled = busy;
+    $(id).closest('label').classList.toggle('busy', busy);
+  }
+}
+
+/** Předvyplní číslo stránky nalezené na fotce. Vrací poznámku pro hlášku. */
+function fillPageNumber(text, words) {
+  const n = detectPageNumber({ text, words });
+  if (!n) return ' Číslo stránky jsem na fotce nenašel – vyplňte ho v kroku 4.';
+  const current = $('page').value.trim();
+  if (!current) {
+    $('page').value = n;
+    state.dirty = true;
+    return ` Číslo stránky ${n} jsem předvyplnil v kroku 4 – zkontrolujte ho.`;
+  }
+  if (Number(current) !== n) return ` Na fotce je nejspíš strana ${n}, v kroku 4 je vyplněno ${current} – zkontrolujte to.`;
+  return '';
+}
+
 async function handlePhoto(file) {
-  if (!file) return;
+  if (!file || ocrBusy) return;
+  setOcrBusy(true);
   const photo = $('photo-canvas');
   $('ocr-progress').hidden = false;
   $('ocr-progress').value = 0;
@@ -153,9 +287,9 @@ async function handlePhoto(file) {
     }
     if (!state.plain.trim() || confirm('Nahradit text stránky textem přečteným z fotky?\n\n(Zrušit = ponechat současný text, fotka se použije jen pro zkoušku v kroku 6.)')) {
       setPlain(cleaned, { keepMarks: false });
-      setStatus('ocr-status', `✓ Text přečten (${words.length} slov). Zkontrolujte ho a opravte chyby.`, 'ok');
+      setStatus('ocr-status', `✓ Text přečten (${words.length} slov). Zkontrolujte ho a opravte chyby.` + fillPageNumber(text, words), 'ok');
     } else {
-      setStatus('ocr-status', '✓ Fotka přečtena, text stránky jsem ponechal beze změny.', 'ok');
+      setStatus('ocr-status', '✓ Fotka přečtena, text stránky jsem ponechal beze změny.' + fillPageNumber(text, words), 'ok');
     }
   } catch (err) {
     console.error(err);
@@ -163,8 +297,49 @@ async function handlePhoto(file) {
   } finally {
     $('ocr-progress').hidden = true;
     releaseWorker();
+    setOcrBusy(false);
   }
 }
+
+/**
+ * Fotka obálky nebo titulní strany → název knihy (nejvýraznější text).
+ * Fotka se nikam neukládá: plátno existuje jen během čtení.
+ */
+async function handleCover(file) {
+  if (!file || ocrBusy) return;
+  setOcrBusy(true);
+  setStatus('cover-status', 'Připravuji čtečku textu…');
+  setOcrProgress(m => {
+    if (m.status === 'recognizing text') setStatus('cover-status', `Čtu obálku… ${Math.round((m.progress || 0) * 100)} %`);
+  });
+  try {
+    const img = await loadImage(file);
+    const canvas = document.createElement('canvas');
+    drawToCanvas(img, img.naturalWidth, img.naturalHeight, canvas);
+    const { words } = await recognize(canvas);
+    canvas.width = canvas.height = 0;   // uvolnit paměť, fotka se nikde neuchovává
+    const title = detectCoverTitle(words);
+    if (!title) {
+      setStatus('cover-status', 'Název knihy se z fotky nepodařilo přečíst. Vyplňte ho ručně, nebo zkuste ostřejší fotku zepředu.', 'warn');
+      return;
+    }
+    $('book').value = title;
+    state.dirty = true;
+    setStatus('cover-status', `✓ Předvyplnil jsem „${title}“. Zkontrolujte ho – u ozdobných písem se čtečka často splete.`, 'ok');
+  } catch (err) {
+    console.error(err);
+    setStatus('cover-status', `Čtení obálky se nepovedlo: ${err.message || err}`, 'error');
+  } finally {
+    releaseWorker();
+    setOcrBusy(false);
+  }
+}
+
+$('cover-photo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  handleCover(f);
+});
 
 for (const id of ['photo-camera', 'photo-file']) {
   $(id).addEventListener('change', e => {
@@ -427,6 +602,7 @@ async function save() {
 
     state.loadedSlug = slug;
     state.dirty = false;
+    refreshGames();
     if (state.newImage) { state.image = game.image; URL.revokeObjectURL(state.newImage.url); state.newImage = null; }
 
     const link = `${SITE_URL}?hra=${encodeURIComponent(slug)}`;

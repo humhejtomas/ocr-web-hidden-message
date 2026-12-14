@@ -17,6 +17,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* jinak by ho přebil styl tlačítek */
 body { margin: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
 
@@ -143,3 +144,25 @@ progress { width: 100%; }
   mix-blend-mode: multiply;
   pointer-events: none;
 }
+
+/* Pole s tlačítkem vedle (název knihy + vyfotit obálku) */
+.field-row { align-items: stretch; }
+label.button.busy { opacity: 0.45; pointer-events: none; }
+
+/* Seznam existujících her */
+.games-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.games-list:empty { display: none; }
+.games-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.games-list .info { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.games-list .info b { font-size: 1.02rem; }
+.games-list .info span { color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
+.games-list .actions { display: flex; gap: 8px; }
+.games-list button { padding: 6px 12px; }

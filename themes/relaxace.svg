@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* pomalé vlnky na hladině, „dýchající“ světlo, lístky se lehce pohupují */
+    .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 8s ease-out infinite; }
+    .ripple2 { animation-delay: -2.7s; }
+    .ripple3 { animation-delay: -5.4s; }
+    @keyframes ripple {
+      0%   { transform: scale(0.5); opacity: 0; }
+      15%  { opacity: 0.7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .light { animation: breathe 7s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+    .float { animation: float 9s ease-in-out infinite alternate; }
+    .float2 { animation-duration: 11s; animation-direction: alternate-reverse; }
+    @keyframes float { from { transform: translate(-4px, 0); } to { transform: translate(6px, 2px); } }
+    @media (prefers-reduced-motion: reduce) { .ripple, .light, .float { animation: none; } .ripple { opacity: 0.5; } }
+  </style>
+  <defs>
+    <clipPath id="rel-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <radialGradient id="rel-glow">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="1" stop-color="#fffbe6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#rel-frame)">
+    <rect width="320" height="210" fill="#f5efe1"/>
+    <circle class="light" cx="230" cy="52" r="70" fill="url(#rel-glow)"/>
+    <circle cx="230" cy="52" r="16" fill="#fff3d0"/>
+
+    <!-- vzdálený břeh -->
+    <path d="M0 104q60-16 120-6t110-4 90 2v14H0z" fill="#d3e4cd"/>
+
+    <!-- vodní hladina -->
+    <rect y="110" width="320" height="100" fill="#cfe6ee"/>
+    <path d="M0 110h320v6H0z" fill="#e3f1f5"/>
+    <g fill="none" stroke="#f4fafb" stroke-width="2">
+      <ellipse class="ripple" cx="214" cy="156" rx="40" ry="9"/>
+      <ellipse class="ripple ripple2" cx="214" cy="156" rx="40" ry="9"/>
+      <ellipse class="ripple ripple3" cx="214" cy="156" rx="40" ry="9"/>
+    </g>
+    <g stroke="#e3f1f5" stroke-width="2" stroke-linecap="round" opacity=".9">
+      <path d="M30 140h26M70 176h20M260 190h28M280 128h18"/>
+    </g>
+
+    <!-- kameny -->
+    <ellipse cx="88" cy="182" rx="44" ry="8" fill="#b8d3da" opacity=".7"/>
+    <ellipse cx="88" cy="172" rx="34" ry="13" fill="#bfb6a6"/>
+    <ellipse cx="86" cy="152" rx="25" ry="10" fill="#d6cfc2"/>
+    <ellipse cx="89" cy="135" rx="17" ry="8" fill="#c7bdac"/>
+    <ellipse cx="88" cy="122" rx="10" ry="5.5" fill="#ded7cb"/>
+    <path d="M70 148q10-4 26-2M74 168q14-5 32-1" stroke="#ece6db" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+
+    <!-- lístky na hladině -->
+    <g class="float">
+      <path d="M176 136q12-10 26-2-12 10-26 2z" fill="#a9d1a5"/>
+      <path d="M178 136q11-2 22-2" stroke="#8bbd86" stroke-width="1" fill="none"/>
+    </g>
+    <g class="float float2">
+      <path d="M244 176q10-12 24-6-10 12-24 6z" fill="#bcdcb2"/>
+      <path d="M246 175q10-3 20-4" stroke="#96c38f" stroke-width="1" fill="none"/>
+    </g>
+    <g class="float">
+      <ellipse cx="150" cy="190" rx="14" ry="5" fill="#b5d8b0"/>
+      <path d="M150 190l12-3" stroke="#cfe6ee" stroke-width="3"/>
+      <circle cx="146" cy="186" r="4" fill="#f7d6e0"/><circle cx="146" cy="186" r="1.5" fill="#f2c4a0"/>
+    </g>
+  </g>
+</svg>

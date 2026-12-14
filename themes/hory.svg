@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* mraky pomalu plují */
+    .cloud { animation: drift 40s ease-in-out infinite alternate; }
+    .cloud2 { animation-duration: 55s; animation-direction: alternate-reverse; }
+    @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
+    @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="hory-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <linearGradient id="hory-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3f5"/>
+      <stop offset="1" stop-color="#f4f8fb"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#hory-frame)">
+    <rect width="320" height="210" fill="url(#hory-sky)"/>
+    <circle cx="252" cy="40" r="15" fill="#fff8db"/>
+
+    <!-- mraky -->
+    <g class="cloud" fill="#fff">
+      <ellipse cx="86" cy="34" rx="26" ry="9"/><ellipse cx="100" cy="27" rx="15" ry="9"/><ellipse cx="73" cy="29" rx="11" ry="7"/>
+    </g>
+    <g class="cloud cloud2" fill="#fff" opacity=".85">
+      <ellipse cx="196" cy="58" rx="20" ry="7"/><ellipse cx="206" cy="52" rx="11" ry="7"/>
+    </g>
+
+    <!-- zadní, nejsvětlejší hory -->
+    <path d="M0 130L40 90l40 25 50-55 50 45 40-30 50 35 50-30v130H0z" fill="#c9d6e3"/>
+    <g fill="#fff">
+      <path d="M130 60l-13.6 15 6.6-3 6 5 7-5 10.7 3z"/>
+      <path d="M220 75l-16 12 7-2 7 4 8-5 11 3z"/>
+      <path d="M40 90l-10 8 5-1 5 3 5-3 7 1z"/>
+    </g>
+
+    <!-- prostřední hory -->
+    <path d="M0 160l60-55 50 35 60-45 60 50 50-35 40 25v75H0z" fill="#8fa5bb"/>
+    <g fill="#f8fbff">
+      <path d="M60 105l-13 12 7-3 6 5 7-5 10 3z"/>
+      <path d="M170 95l-17.3 13 7.3-3 7 5 8-6 10.6 4z"/>
+      <path d="M280 110l-14.3 10 6.3-2 7 4 7-5 10 3z"/>
+    </g>
+
+    <!-- přední, nejtmavší hory -->
+    <path d="M0 185l50-35 45 25 55-35 60 40 50-25 60 23v32H0z" fill="#5b7189"/>
+    <path d="M150 140l-12 8 6-1 6 3 6-3 8 2z" fill="#dbe4ee"/>
+
+    <!-- smrčky -->
+    <g fill="#3d5266">
+      <path d="M18 204l9-28 9 28zM32 206l7-22 7 22zM272 204l9-30 9 30zM288 206l7-22 7 22zM120 206l6-18 6 18z"/>
+    </g>
+  </g>
+</svg>

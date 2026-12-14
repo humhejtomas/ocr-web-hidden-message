@@ -32,6 +32,7 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | [test.html](test.html) | Testy (otevřít v prohlížeči) – kontrolují i všechny hry v `games/` |
 | [admin.html](admin.html) | **Správa her** – vytvoření a úprava hry, uložení na GitHub |
 | [js/admin.js](js/admin.js), [js/secret.js](js/secret.js), [js/github.js](js/github.js) | Logika adminu, rozmístění tajenky, GitHub API |
+| [js/ocr-detect.js](js/ocr-detect.js) | Odhad čísla stránky a názvu knihy z přečteného textu (admin) |
 | [js/ocr.js](js/ocr.js), [js/highlight.js](js/highlight.js) | Čtení textu z fotky a kreslení zvýrazňovače (hra i admin) |
 | [js/config.js](js/config.js) | Repozitář na GitHubu, kam admin ukládá |
 
@@ -40,10 +41,13 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 Otevřete `admin.html` (např. `https://humhejtomas.github.io/ocr-web-hidden-message/admin.html`):
 
 1. **Přístup na GitHub** – jednou vložte token (viz níže). Uloží se jen v tomto prohlížeči.
-2. *(nepovinné)* **Upravit existující hru** – načte hru podle názvu.
+2. *(nepovinné)* **Existující hry** – seznam všech her (název, kniha, strana) s tlačítky
+   *Upravit* a *Smazat*. Smazání se potvrzuje a smaže soubor hry (i její vlastní obrázek)
+   přímo na GitHubu; vrátit ho jde jen z historie repozitáře.
 3. **Text stránky** – vyfoťte nebo nahrajte stránku knihy, text se přečte. Opravte chyby
-   (hlavně diakritiku).
-4. **Údaje hry** – název hry (z něj vznikne název souboru), kniha, strana, motiv,
+   (hlavně diakritiku). Najde-li na fotce číslo stránky, předvyplní ho v kroku 4.
+4. **Údaje hry** – název hry (z něj vznikne název souboru), kniha (tlačítko *Vyfotit obálku*
+   ji zkusí přečíst z obálky; fotka se nikam neukládá), strana, motiv,
    případně vlastní obrázek.
 5. **Tajenka** – napište znění a klikněte na *Rozmístit tajenku automaticky*. Písmena se
    rozprostřou po stránce; kliknutím na písmeno v náhledu ho přesunete. Uložit jde jen tehdy,
@@ -115,10 +119,20 @@ ani interpunkce nevadí, slova ale musí odpovídat.
 | `podzim` | Podzim – ježek, dýně, muchomůrka | listí |
 | `jaro` | Jaro – rozkvetlý strom, tulipány, včelka | okvětní lístky |
 | `leto` | Léto – slunečnice, zmrzlina, motýl | letní chmýří |
-| `les` | Les – sova, liška, hříbky | zelené lístky |
+| `les` | Les – jehličnaté i listnaté stromy, sova, liška, hříbky | občas padající list |
 | `more` | Moře – plachetnice, rybky, krab | bublinky |
 | `vesmir` | Vesmír – raketa, planeta, ufo | blikající hvězdy |
 | `pohadka` | Pohádka – zámek, duha, dráček | kouzelné jiskry |
+| `hory` | Hory – vrstvené štíty se sněhem, plující mraky | – |
+| `letni-sporty` | Letní sporty – moře, plavec, kolo, volejbalový míč | – |
+| `nocni-pohadka` | Noční pohádka – měsíc, hrad, chaloupka | zlatý třpyt |
+| `relaxace` | Relaxace – hladina s vlnkami, kameny, lístky | – |
+| `rodina` | Rodina – domeček, rodiče a děti, srdíčka | – |
+| `sport` | Sport – míče, branka, koš | – |
+| `vareni` | Vaření – hrnec s párou, vařečky, zelenina, koření | – |
+| `videohry` | Videohry – pixelový ovladač, životy, mince | neonové hvězdičky |
+| `zavody` | Závody – šachovnicová vlajka, dráha, auta | – |
+| `zimni-sporty` | Zimní sporty – lyže, brusle, sáně | sníh |
 
 Motiv je položka v [js/themes.js](js/themes.js) + ilustrace `themes/<motiv>.svg`.
 Ruční CSS není potřeba:

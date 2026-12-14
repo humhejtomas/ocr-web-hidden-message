@@ -8,7 +8,17 @@
     }
     .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: wag 3s ease-in-out infinite; }
     @keyframes wag { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
-    @media (prefers-reduced-motion: reduce) { .lid, .tail { animation: none; } }
+    /* občas spadne list – většinu času je neviditelný */
+    .leaf-fall { transform-box: fill-box; transform-origin: center; opacity: 0; animation: leaf-fall 14s ease-in-out infinite; }
+    .leaf-fall2 { animation-delay: -7s; }
+    @keyframes leaf-fall {
+      0%       { transform: translate(0, 0) rotate(0); opacity: 0; }
+      4%       { opacity: 1; }
+      28%      { transform: translate(-14px, 40px) rotate(120deg); }
+      52%      { transform: translate(6px, 84px) rotate(240deg); opacity: 1; }
+      58%, 100% { transform: translate(-4px, 100px) rotate(300deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lid, .tail, .leaf-fall { animation: none; } .leaf-fall { opacity: 1; } }
   </style>
   <defs>
     <path id="les-pine" d="M0-60l-18 26h8l-14 22h9l-15 22h60l-15-22h9l-14-22h8z"/>
@@ -26,6 +36,12 @@
     <use href="#les-pine" transform="translate(120 116) scale(1.2)"/>
     <use href="#les-pine" transform="translate(176 124)"/>
     <use href="#les-pine" transform="translate(306 120) scale(1.1)"/>
+  </g>
+  <!-- listnaté stromy v pozadí -->
+  <g fill="#9cc5a1">
+    <rect x="64" y="96" width="6" height="56"/><rect x="203" y="92" width="6" height="60"/>
+    <circle cx="67" cy="88" r="19"/><circle cx="53" cy="98" r="12"/><circle cx="81" cy="98" r="12"/>
+    <circle cx="206" cy="82" r="18"/><circle cx="193" cy="93" r="12"/><circle cx="219" cy="93" r="12"/>
   </g>
   <path d="M0 150q160-22 320 0v60H0z" fill="#8bbf6a"/>
   <path d="M0 184q150-14 320 4v22H0z" fill="#6a9f4b"/>
@@ -73,6 +89,14 @@
   <path d="M163 186q8.5-15 17 0z" fill="#a0522d"/>
   <g stroke="#2f9e44" stroke-width="2" stroke-linecap="round" fill="none">
     <path d="M132 196l-3-10M136 196v-12M140 196l3-9M188 198l-2-9M192 198v-11M196 198l3-8M290 196l-2-10M294 196v-12M298 196l3-9"/>
+  </g>
+
+  <!-- občas padající list -->
+  <g transform="translate(70 92)">
+    <path class="leaf-fall" d="M0 0q7-7 14 0-7 7-14 0z" fill="#d9a441"/>
+  </g>
+  <g transform="translate(210 70)">
+    <path class="leaf-fall leaf-fall2" d="M0 0q6-6 12 0-6 6-12 0z" fill="#a0522d"/>
   </g>
   </g>
 </svg>

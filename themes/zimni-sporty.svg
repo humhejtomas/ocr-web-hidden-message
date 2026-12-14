@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* vločky se pomalu otáčejí (sníh padá přes celou stránku jako částice) */
+    .flake { transform-box: fill-box; transform-origin: center; animation: spin 18s linear infinite; }
+    .fl2 { animation-duration: 24s; animation-direction: reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .flake { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="zs-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <linearGradient id="zs-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5d8ff"/>
+      <stop offset="1" stop-color="#e7f5ff"/>
+    </linearGradient>
+    <g id="zs-flake" fill="none" stroke-linecap="round">
+      <path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5"/>
+      <path d="M-3-7L0-4 3-7M-3 7L0 4 3 7M-7.6-1L-4.7-2 -4.6-5.4M7.6 1L4.7 2 4.6 5.4M-7.6 1L-4.7 2-4.6 5.4M7.6-1L4.7-2 4.6-5.4"/>
+    </g>
+  </defs>
+  <g clip-path="url(#zs-frame)">
+    <rect width="320" height="210" fill="url(#zs-sky)"/>
+
+    <!-- svah -->
+    <path d="M0 120q120-30 320-60v150H0z" fill="#f8f9fa"/>
+    <path d="M0 160q140-34 320-50v100H0z" fill="#e7f5ff"/>
+    <path d="M40 150q80-20 150-30" stroke="#d0ebff" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+    <!-- vločky -->
+    <g stroke="#fff" stroke-width="2">
+      <g transform="translate(150 34)"><use class="flake" href="#zs-flake"/></g>
+      <g transform="translate(286 26) scale(.8)"><use class="flake fl2" href="#zs-flake"/></g>
+      <g transform="translate(40 40) scale(.7)"><use class="flake" href="#zs-flake"/></g>
+    </g>
+
+    <!-- lyže a hůlky zapíchnuté ve sněhu -->
+    <g transform="rotate(-12 64 150)">
+      <rect x="58" y="62" width="11" height="100" rx="5.5" fill="#e03131"/>
+      <rect x="60" y="100" width="7" height="12" fill="#212529"/>
+    </g>
+    <g transform="rotate(12 84 150)">
+      <rect x="78" y="62" width="11" height="100" rx="5.5" fill="#c92a2a"/>
+      <rect x="80" y="100" width="7" height="12" fill="#212529"/>
+    </g>
+    <path d="M48 150L38 78M100 150l10-72" stroke="#495057" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M34 78h8M106 78h8" stroke="#e03131" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="74" cy="154" rx="40" ry="8" fill="#f8f9fa"/>
+
+    <!-- brusle -->
+    <path d="M152 112h26v30q0 6 6 8l18 6q6 2 6 8v6h-56z" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/>
+    <path d="M152 112h26v8h-26z" fill="#e03131"/>
+    <path d="M178 128l-8 3M178 136l-8 3M180 144l-8 3" stroke="#495057" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M154 176h52M158 170v6M200 170v6" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M206 176q8 0 8-8" stroke="#868e96" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+    <!-- sáně -->
+    <g fill="#a0522d">
+      <rect x="236" y="164" width="64" height="7" rx="2"/>
+      <rect x="236" y="155" width="64" height="7" rx="2"/>
+    </g>
+    <path d="M244 171v14M292 171v14" stroke="#7a3e1d" stroke-width="4"/>
+    <path d="M226 188h74q10 0 10-12" stroke="#e03131" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M300 155q14-4 12-18" stroke="#495057" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

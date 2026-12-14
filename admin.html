@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Skryté vzkazy – správa her</title>
-  <link rel="stylesheet" href="css/admin.css?v=20261220">
+  <link rel="stylesheet" href="css/admin.css?v=20261221">
   <!-- Otisk (integrity) zaručí, že se načte přesně tato verze knihovny –
        admin stránka pracuje s GitHub tokenem, cizí kód sem nesmí. -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
           integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"
           crossorigin="anonymous" defer></script>
-  <script type="module" src="js/admin.js?v=20261220"></script>
+  <script type="module" src="js/admin.js?v=20261221"></script>
 </head>
 <body>
   <main>
@@ -36,9 +36,15 @@
          <b>Contents: Read and write</b>. Na cizím počítači ho po práci smažte.</p>
     </section>
 
-    <!-- 2. Načtení existující hry -->
+    <!-- 2. Existující hry: výpis, úprava, smazání -->
     <section class="box">
-      <h2><span class="num">2</span> Upravit existující hru <small>(nepovinné)</small></h2>
+      <h2><span class="num">2</span> Existující hry <small>(nepovinné)</small></h2>
+      <div class="row">
+        <button type="button" id="games-refresh">Obnovit seznam</button>
+      </div>
+      <p id="games-status" class="status"></p>
+      <ul id="games-list" class="games-list"></ul>
+      <p class="note">Hru můžete načíst k úpravě i podle názvu:</p>
       <div class="row">
         <input id="load-name" placeholder="Název hry, např. Kůzlátko" autocapitalize="none" spellcheck="false">
         <button type="button" id="load-btn">Načíst</button>
@@ -75,9 +81,14 @@
           <input id="title" placeholder="např. Kůzlátko">
         </label>
         <p class="note">Soubor: <code id="slug-preview">games/….json</code> · hráč zadá tento název</p>
-        <label>Název knihy
+        <label for="book">Název knihy</label>
+        <div class="row field-row">
           <input id="book" placeholder="např. Příběhy se šťastným koncem. Nezbedné kůzlátko">
-        </label>
+          <label class="button">📷 Vyfotit obálku
+            <input id="cover-photo" type="file" accept="image/*" capture="environment" hidden>
+          </label>
+        </div>
+        <p id="cover-status" class="status"></p>
         <label>Strana
           <input id="page" type="number" min="1" inputmode="numeric">
         </label>

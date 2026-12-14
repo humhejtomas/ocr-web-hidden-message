@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* srdíčka lehce poletují vzhůru a mizí */
+    .heart { animation: rise 6s ease-in-out infinite; }
+    .h2 { animation-delay: -2s; }
+    .h3 { animation-delay: -4s; }
+    @keyframes rise {
+      0%   { transform: translate(0, 0); opacity: 0; }
+      20%  { opacity: 1; }
+      100% { transform: translate(6px, -26px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="rod-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <path id="rod-heart" d="M0 6C-8 0-6-7 0-3 6-7 8 0 0 6z"/>
+  </defs>
+  <g clip-path="url(#rod-frame)">
+    <rect width="320" height="210" fill="#fff4e6"/>
+    <circle cx="270" cy="38" r="18" fill="#ffd8a8"/>
+    <path d="M0 176q160-20 320 0v34H0z" fill="#ffe3c4"/>
+    <path d="M0 192q160-12 320 2v16H0z" fill="#ffd0a8"/>
+
+    <!-- domeček -->
+    <rect x="92" y="80" width="10" height="22" fill="#e8590c"/>
+    <rect x="40" y="110" width="70" height="72" fill="#ffd8a8"/>
+    <path d="M32 112l43-38 43 38z" fill="#ff8787"/>
+    <rect x="67" y="146" width="17" height="36" rx="2" fill="#d9480f"/>
+    <circle cx="80" cy="165" r="1.6" fill="#ffe066"/>
+    <g fill="#fff3bf" stroke="#e8590c" stroke-width="2">
+      <rect x="48" y="122" width="16" height="16"/><rect x="88" y="122" width="16" height="16"/>
+    </g>
+    <path d="M56 122v16M48 130h16M96 122v16M88 130h16" stroke="#e8590c" stroke-width="1.5"/>
+    <use href="#rod-heart" transform="translate(75 98) scale(.9)" fill="#f06595"/>
+
+    <!-- rodina: rodiče a děti se drží za ruce -->
+    <path d="M168 156l12 6M198 162h12M228 162l12-6" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>
+    <!-- táta -->
+    <rect x="154" y="138" width="20" height="38" rx="9" fill="#ff922b"/>
+    <path d="M159 176v14M169 176v14" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="164" cy="127" r="10" fill="#f1c27d"/>
+    <path d="M154 125a10 10 0 0 1 20 0q-10-5-20 0z" fill="#5c3d2e"/>
+    <!-- holčička -->
+    <path d="M180 182l8-22h8l8 22z" fill="#f783ac"/>
+    <path d="M188 182v8M196 182v8" stroke="#f1c27d" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="192" cy="151" r="8" fill="#f1c27d"/>
+    <path d="M184 150a8 8 0 0 1 16 0q-8-4-16 0z" fill="#8d5a3b"/>
+    <circle cx="184" cy="152" r="3" fill="#8d5a3b"/><circle cx="200" cy="152" r="3" fill="#8d5a3b"/>
+    <!-- chlapeček -->
+    <rect x="212" y="160" width="16" height="22" rx="7" fill="#ffc078"/>
+    <path d="M216 182v8M224 182v8" stroke="#5c7cfa" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="220" cy="151" r="8" fill="#f1c27d"/>
+    <path d="M212 149a8 8 0 0 1 16 0q-8-3-16 0z" fill="#5c3d2e"/>
+    <!-- maminka -->
+    <path d="M236 178l8-40h12l8 40z" fill="#f06595"/>
+    <path d="M245 178v12M255 178v12" stroke="#f1c27d" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="250" cy="127" r="10" fill="#f1c27d"/>
+    <path d="M239 128a11 11 0 0 1 22 0v8q-3-10-11-12-8 2-11 12z" fill="#a0522d"/>
+    <!-- oči a úsměvy -->
+    <g fill="#343a40">
+      <circle cx="161" cy="128" r="1.2"/><circle cx="167" cy="128" r="1.2"/>
+      <circle cx="189.5" cy="152" r="1"/><circle cx="194.5" cy="152" r="1"/>
+      <circle cx="217.5" cy="152" r="1"/><circle cx="222.5" cy="152" r="1"/>
+      <circle cx="247" cy="128" r="1.2"/><circle cx="253" cy="128" r="1.2"/>
+    </g>
+    <path d="M161 132q3 2 6 0M190 155q2 1.5 4 0M218 155q2 1.5 4 0M247 132q3 2 6 0" fill="none" stroke="#c2410c" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- poletující srdíčka -->
+    <g transform="translate(178 112)"><use class="heart" href="#rod-heart" fill="#f783ac"/></g>
+    <g transform="translate(206 128) scale(.8)"><use class="heart h2" href="#rod-heart" fill="#ff8787"/></g>
+    <g transform="translate(236 104)"><use class="heart h3" href="#rod-heart" fill="#faa2c1"/></g>
+  </g>
+</svg>

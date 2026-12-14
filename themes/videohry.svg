@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" shape-rendering="crispEdges">
+  <style>
+    /* retro blikání po skocích (steps), pomalé, aby nerušilo */
+    .blink { animation: blink 1.8s steps(1) infinite; }
+    .b2 { animation-delay: -0.6s; }
+    .b3 { animation-delay: -1.2s; }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+    .coin { animation: coin 2.4s steps(2) infinite; }
+    @keyframes coin { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .blink, .coin { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="vh-frame"><rect width="320" height="210" rx="16"/></clipPath>
+    <!-- pixelové tvary (1 pixel = 3 jednotky) -->
+    <path id="vh-heart" d="M3 0h6v3H3zM12 0h6v3h-6zM0 3h21v6H0zM3 9h15v3H3zM6 12h9v3H6zM9 15h3v3H9z"/>
+    <path id="vh-coin" d="M6 0h6v3H6zM3 3h12v3H3zM0 6h18v6H0zM3 12h12v3H3zM6 15h6v3H6z"/>
+    <path id="vh-star" d="M6 0h3v3H6zM6 3h3v3H6zM0 6h15v3H0zM6 9h3v3H6zM6 12h3v3H6zM3 3h3v3H3zM9 3h3v3H9zM3 9h3v3H3zM9 9h3v3H9z"/>
+  </defs>
+  <g clip-path="url(#vh-frame)">
+    <rect width="320" height="210" fill="#120b2e"/>
+    <!-- mřížka obrazovky -->
+    <g stroke="#1f1550" stroke-width="1">
+      <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320M0 180h320"/>
+      <path d="M40 0v210M80 0v210M120 0v210M160 0v210M200 0v210M240 0v210M280 0v210"/>
+    </g>
+
+    <!-- životy -->
+    <g fill="#ff3df2">
+      <use href="#vh-heart" transform="translate(16 14)"/>
+      <use href="#vh-heart" transform="translate(42 14)"/>
+    </g>
+    <use class="blink" href="#vh-heart" transform="translate(68 14)" fill="#ff3df2"/>
+
+    <!-- skóre jako pixelové pruhy -->
+    <g fill="#22e6ff">
+      <rect x="232" y="16" width="6" height="15"/><rect x="242" y="16" width="6" height="15"/>
+      <rect x="252" y="16" width="6" height="15"/><rect x="262" y="16" width="6" height="15"/>
+    </g>
+    <g fill="#22e6ff" opacity=".25">
+      <rect x="272" y="16" width="6" height="15"/><rect x="282" y="16" width="6" height="15"/><rect x="292" y="16" width="6" height="15"/>
+    </g>
+
+    <!-- mince -->
+    <g fill="#ffe14d">
+      <g class="coin"><use href="#vh-coin" transform="translate(40 70)"/></g>
+      <g class="coin b2"><use href="#vh-coin" transform="translate(268 74)"/></g>
+      <g class="coin b3"><use href="#vh-coin" transform="translate(70 150)"/></g>
+    </g>
+    <g fill="#c99a00">
+      <rect x="49" y="76" width="3" height="6"/><rect x="277" y="80" width="3" height="6"/><rect x="79" y="156" width="3" height="6"/>
+    </g>
+
+    <!-- hvězdičky -->
+    <g fill="#a3ff3d">
+      <use class="blink" href="#vh-star" transform="translate(110 40)"/>
+      <use class="blink b3" href="#vh-star" transform="translate(240 140)"/>
+    </g>
+    <use class="blink b2" href="#vh-star" transform="translate(196 44)" fill="#ffe14d"/>
+
+    <!-- herní ovladač -->
+    <rect x="104" y="92" width="112" height="52" rx="26" fill="#2b2160" stroke="#22e6ff" stroke-width="3" shape-rendering="geometricPrecision"/>
+    <g fill="#22e6ff">
+      <rect x="132" y="106" width="8" height="24"/><rect x="124" y="114" width="24" height="8"/>
+    </g>
+    <g shape-rendering="geometricPrecision">
+      <circle cx="184" cy="124" r="6" fill="#ff3df2"/>
+      <circle cx="198" cy="112" r="6" fill="#a3ff3d"/>
+    </g>
+    <g fill="#8f84c9">
+      <rect x="152" y="112" width="8" height="4"/><rect x="162" y="112" width="8" height="4"/>
+    </g>
+
+    <!-- plošinka z bloků -->
+    <g fill="#2b2160" stroke="#ff3df2" stroke-width="2">
+      <rect x="0" y="186" width="24" height="24"/><rect x="24" y="186" width="24" height="24"/>
+      <rect x="48" y="186" width="24" height="24"/><rect x="72" y="186" width="24" height="24"/>
+      <rect x="200" y="186" width="24" height="24"/><rect x="224" y="186" width="24" height="24"/>
+      <rect x="248" y="186" width="24" height="24"/><rect x="272" y="186" width="24" height="24"/>
+      <rect x="296" y="186" width="24" height="24"/>
+      <rect x="136" y="166" width="24" height="12"/><rect x="160" y="166" width="24" height="12"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* voda se lehce pohupuje, plavec s ní */
+    .bob { animation: bob 3.6s ease-in-out infinite; }
+    .bob2 { animation-duration: 4.4s; animation-delay: -1.2s; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+    .rays { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .bob, .rays { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="ls-frame"><rect width="320" height="210" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#ls-frame)">
+    <rect width="320" height="210" fill="#fff3c4"/>
+
+    <!-- slunce -->
+    <g class="rays" stroke="#ffa94d" stroke-width="3.5" stroke-linecap="round">
+      <path d="M48 6v9M48 65v9M14 40h9M73 40h9M24 16l6 6M66 58l6 6M24 64l6-6M66 22l6-6"/>
+    </g>
+    <circle cx="48" cy="40" r="18" fill="#ffd43b"/>
+
+    <!-- moře -->
+    <path class="bob bob2" d="M-10 92q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V160H-10z" fill="#66d9e8"/>
+    <path class="bob" d="M-10 102q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V160H-10z" fill="#22b8cf"/>
+    <g class="bob" fill="none" stroke="#e3fafc" stroke-width="2" stroke-linecap="round" opacity=".8">
+      <path d="M20 124q8-4 16 0M180 132q8-4 16 0M260 118q8-4 16 0"/>
+    </g>
+
+    <!-- plavec -->
+    <g class="bob bob2">
+      <path d="M96 122q10-18 24-6" fill="none" stroke="#f4c7a1" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="124" cy="122" r="7" fill="#f4c7a1"/>
+      <path d="M117 121a7 7 0 0 1 14 0z" fill="#ff922b"/>
+      <circle cx="127" cy="123" r="1.2" fill="#343a40"/>
+      <path d="M132 128q6 2 10-1M112 129q-5 3-10 0" fill="none" stroke="#e3fafc" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- pláž -->
+    <path d="M0 150q160-14 320 4v56H0z" fill="#ffd8a8"/>
+    <g fill="#f8c38b">
+      <circle cx="40" cy="186" r="1.6"/><circle cx="110" cy="196" r="1.6"/><circle cx="200" cy="200" r="1.6"/><circle cx="300" cy="190" r="1.6"/>
+    </g>
+
+    <!-- volejbalový míč -->
+    <ellipse cx="150" cy="193" rx="12" ry="3" fill="#e8a971" opacity=".6"/>
+    <circle cx="150" cy="180" r="12" fill="#fff" stroke="#adb5bd" stroke-width="1.2"/>
+    <path d="M150 168q-6 12 0 24M139 176q12 2 22 10M141 186q8-12 20-12" fill="none" stroke="#fab005" stroke-width="2"/>
+    <path d="M150 168q8 6 10 18" fill="none" stroke="#1c7ed6" stroke-width="2"/>
+
+    <!-- kolo -->
+    <g fill="none" stroke="#343a40" stroke-width="3">
+      <circle cx="236" cy="186" r="13"/><circle cx="284" cy="186" r="13"/>
+    </g>
+    <g fill="none" stroke="#f76707" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M236 186l16-22 6 22zM258 186l18-22h-24M276 164l8 22"/>
+    </g>
+    <path d="M247 160h10M272 158l6 0" stroke="#343a40" stroke-width="3" stroke-linecap="round"/>
+    <path d="M276 164v-6" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="236" cy="186" r="2" fill="#343a40"/><circle cx="284" cy="186" r="2" fill="#343a40"/>
+  </g>
+</svg>

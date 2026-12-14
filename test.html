@@ -12,11 +12,12 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261220';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261220';
-    import { THEMES } from './js/themes.js?v=20261220';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261220';
-    import { REPO } from './js/config.js?v=20261220';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261221';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261221';
+    import { THEMES } from './js/themes.js?v=20261221';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261221';
+    import { REPO } from './js/config.js?v=20261221';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261221';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -226,6 +227,49 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
     test('admin: úprava textu z OCR', () => {
       eq(cleanOcrText('Byl jeden pro-\ncházel lesem\na zpíval.\n\nDruhý [odstavec].\n'),
          'Byl jeden procházel lesem a zpíval.\n\nDruhý odstavec.');
+    });
+
+    /** Falešná slova z OCR po řádcích: rows = [[[text, výška písma], …], …]. */
+    function ocrRows(rows, confidence = 90) {
+      const out = [];
+      let y = 0;
+      for (const row of rows) {
+        let x = 0, maxH = 0;
+        for (const [text, h = 20] of row) {
+          out.push({ text, confidence, bbox: { x0: x, y0: y, x1: x + text.length * h * 0.6, y1: y + h } });
+          x += text.length * h * 0.6 + 10;
+          maxH = Math.max(maxH, h);
+        }
+        y += maxH + 12;
+      }
+      return out;
+    }
+    const BODY = [['Byl'], ['jednou'], ['jeden'], ['král'], ['a'], ['ten'], ['měl'], ['tři'], ['syny']];
+
+    test('admin: číslo stránky z fotky', () => {
+      eq(detectPageNumber({ text: 'Byl jednou\nkrál\n72\n', words: ocrRows([BODY, BODY, [['72']]]) }), 72, 'zápatí:');
+      eq(detectPageNumber({ text: '13 Nezbedné kůzlátko\nByl\nkrál', words: ocrRows([[['13'], ['Nezbedné'], ['kůzlátko']], BODY, BODY]) }), 13, 'záhlaví:');
+      eq(detectPageNumber({ text: 'Byl\nkrál\n– 134 –', words: [] }), 134, 'ozdoby:');
+      // když si nejsme jistí, raději nic
+      eq(detectPageNumber({ text: 'Byl jednou\nbylo mu 12', words: ocrRows([BODY, BODY, [['bylo'], ['mu'], ['12']]]) }), null, 'číslo ve větě:');
+      eq(detectPageNumber({ text: '3. kapitola\nByl\nkrál', words: ocrRows([[['3.'], ['kapitola']], BODY, BODY]) }), null, 'kapitola:');
+      eq(detectPageNumber({ text: '12\nByl\nkrál\n13', words: [] }), null, 'dvoustrana:');
+      eq(detectPageNumber({ text: 'Byl jednou\nkrál', words: ocrRows([BODY, BODY, BODY]) }), null, 'bez čísla:');
+    });
+
+    test('admin: název knihy z obálky', () => {
+      eq(detectCoverTitle(ocrRows([[['Jan', 14], ['Novák', 14]], [['NEZBEDNÉ', 40]], [['KŮZLÁTKO', 38]], [['Albatros', 12]]])),
+         'Nezbedné kůzlátko', 'víc řádků velkého písma:');
+      eq(detectCoverTitle(ocrRows([[['Skrytá', 36], ['místa', 36]], [['světa', 34]], [['Průvodce', 14]]])), 'Skrytá místa světa');
+      eq(detectCoverTitle(ocrRows([[['~', 40], ['|', 40]], [['@@', 30]]])), null, 'šum:');
+      eq(detectCoverTitle(ocrRows([[['Název', 40]]], 20)), null, 'nízká jistota OCR:');
+      eq(detectCoverTitle([]), null, 'nic:');
+    });
+
+    test('admin: motivy se řadí podle češtiny', () => {
+      // „ch“ je v češtině samostatné písmeno za „h“, „č“ za „c“
+      eq(['Chata', 'Hory', 'Cukr', 'Čaj'].sort((a, b) => a.localeCompare(b, 'cs')), ['Cukr', 'Čaj', 'Hory', 'Chata']);
+      eq(new Set(Object.values(THEMES).map(t => t.name)).size, Object.keys(THEMES).length, 'dva motivy se stejným názvem:');
     });
 
     async function testAsync(name, fn) {
