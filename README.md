@@ -25,6 +25,9 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | [js/game-loader.js](js/game-loader.js) | Načtení hry podle názvu, nápověda „Kde hledat“ |
 | [js/matcher.js](js/matcher.js) | Porovnání textu a výpočet zvýraznění |
 | [js/app.js](js/app.js) | Uživatelské rozhraní, foto, OCR, animace zvýrazňovače |
+| [js/themes.js](js/themes.js) | **Motivy** – barvy, písma, tvar karet, ilustrace a částice |
+| [js/particles.js](js/particles.js) | Efekt padajících částic (sníh, listí, okvětní lístky, bubliny, hvězdy) |
+| [themes/](themes/) | Ilustrace motivů (SVG) |
 | [tisk.html](tisk.html) | Vytiskne text hry (bez tajenky) – pro výrobu papírové stránky nebo testování |
 | [test.html](test.html) | Testy porovnávací logiky (otevřít v prohlížeči) |
 
@@ -51,8 +54,8 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 | `title` | Název hry, jak se zobrazí hráči |
 | `book`, `page` | Nápověda „Kde hledat“ (např. „Název knihy. Strana 12“) |
 | `secret` | Znění tajenky – označená místa v textu ho musí popořadě dávat (kontroluje [test.html](test.html)) |
-| `theme` | Vizuální motiv (`vanoce`, `vtipy`, `zviratka`); bez něj detektivní vzhled |
-| `image` | Zatím nepoužito (vlastní obrázek ke hře) |
+| `theme` | Vizuální motiv – klíč z [js/themes.js](js/themes.js); bez něj (nebo neznámý) detektivní vzhled |
+| `image` | Vlastní obrázek místo ilustrace motivu, např. `"games/moje-hra.jpg"` (nepovinné) |
 | `solved` | Zpráva po odhalení tajenky (nepovinné) |
 | `minCoverage` | Kolik textu musí OCR poznat, výchozí 0.5 = 50 % (nepovinné) |
 | `text` | Text stránky; tajenku označte hranatými závorkami, odstavce oddělte `\n\n` |
@@ -63,6 +66,30 @@ Novou hru přidejte i do seznamu `PUBLISHED` v [test.html](test.html), ať se ko
 
 Text přepište přesně podle stránky, kterou budou hráči fotit – zalomení řádků
 ani interpunkce nevadí, slova ale musí odpovídat.
+
+## Motivy
+
+Motiv je položka v [js/themes.js](js/themes.js) + ilustrace `themes/<motiv>.svg`.
+Ruční CSS není potřeba:
+
+```js
+podzim: {
+  name: 'Podzim',                       // název pro výběr v adminu
+  art: 'themes/podzim.svg',             // ilustrace
+  style: 'soft',                        // tvar karet: soft | comic | storybook
+  bar: '#5c3d2e',                       // barva lišty prohlížeče na mobilu
+  vars: {                               // barvy a písma (CSS proměnné)
+    'page-bg': 'linear-gradient(180deg, #5c3d2e, #a0522d)',
+    'page-fg': '#fff8ee', 'card': '#fffaf0', 'ink': '#3b2a20', 'accent': '#d9480f',
+  },
+  particles: { type: 'leaf', count: 18 }, // snow | leaf | petal | bubble | star, nebo null
+},
+```
+
+Částice mají rozumné výchozí hodnoty podle typu; přepsat jde `count`, `colors`,
+`size`, `speed`, `direction` (`down` / `up` / `none`), `sway` a `opacity`
+(viz [js/particles.js](js/particles.js)). Kvůli slabším telefonům je jich nejvýš 60,
+při focení a čtení textu se zastaví a s vypnutými animacemi v telefonu stojí.
 
 ## Spuštění lokálně
 

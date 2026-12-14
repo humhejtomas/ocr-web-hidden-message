@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 230">
+  <defs>
+    <pattern id="scarf" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="12" height="12" fill="#b3262e"/>
+      <rect width="4" height="12" fill="#f6e7d3"/>
+    </pattern>
+  </defs>
+  <circle cx="160" cy="118" r="108" fill="#e6eff1"/>
+  <!-- hvězdy -->
+  <g fill="#f2c14e">
+    <path d="M92 40l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+    <circle cx="236" cy="48" r="3"/><circle cx="210" cy="28" r="2"/><circle cx="120" cy="24" r="2"/>
+  </g>
+  <!-- stromky -->
+  <g fill="#2f6b4f">
+    <path d="M38 178l24-56 24 56z"/><path d="M43 148l19-48 19 48z"/><path d="M49 120l13-38 13 38z"/>
+    <path d="M246 180l20-46 20 46z"/><path d="M250 154l16-40 16 40z"/><path d="M255 130l11-32 11 32z"/>
+  </g>
+  <g fill="#fff">
+    <path d="M53 108l9-26 9 26q-5-5-9-1-4-5-9 1z"/>
+    <path d="M258 122l8-24 8 24q-4-4-8-1-4-4-8 1z"/>
+  </g>
+  <!-- sníh -->
+  <path d="M0 190q80-22 160-6t160-4v50H0z" fill="#fff"/>
+
+  <!-- medvěd -->
+  <ellipse cx="88" cy="164" rx="13" ry="24" transform="rotate(22 88 164)" fill="#7a4e33"/>
+  <ellipse cx="130" cy="160" rx="48" ry="45" fill="#8b5a3c"/>
+  <ellipse cx="130" cy="172" rx="30" ry="27" fill="#c89a72"/>
+  <ellipse cx="104" cy="200" rx="17" ry="10" fill="#7a4e33"/>
+  <ellipse cx="156" cy="200" rx="17" ry="10" fill="#7a4e33"/>
+  <ellipse cx="104" cy="201" rx="8" ry="5" fill="#c89a72"/>
+  <ellipse cx="156" cy="201" rx="8" ry="5" fill="#c89a72"/>
+  <circle cx="104" cy="72" r="12" fill="#8b5a3c"/><circle cx="104" cy="72" r="6" fill="#c89a72"/>
+  <circle cx="156" cy="72" r="12" fill="#8b5a3c"/><circle cx="156" cy="72" r="6" fill="#c89a72"/>
+  <circle cx="130" cy="100" r="34" fill="#8b5a3c"/>
+  <ellipse cx="130" cy="113" rx="16" ry="12" fill="#d9b48f"/>
+  <ellipse cx="130" cy="107" rx="6" ry="4.5" fill="#3a2418"/>
+  <path d="M124 117q6 5 12 0" fill="none" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="117" cy="96" r="3.4" fill="#2b1a10"/><circle cx="143" cy="96" r="3.4" fill="#2b1a10"/>
+  <circle cx="109" cy="108" r="5" fill="#e8907a" opacity=".55"/><circle cx="151" cy="108" r="5" fill="#e8907a" opacity=".55"/>
+
+  <!-- veverka -->
+  <path d="M224 192c38 2 58-42 48-74-8-26-36-32-46-14-6 12 6 24 18 16 6 12 2 40-20 72z" fill="#c8612b"/>
+  <path d="M234 108c16-8 32 4 28 32" fill="none" stroke="#e89a5e" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="212" cy="170" rx="22" ry="26" fill="#d97a3a"/>
+  <ellipse cx="210" cy="177" rx="13" ry="17" fill="#f3d2a8"/>
+  <ellipse cx="201" cy="195" rx="9" ry="5" fill="#c8612b"/>
+  <ellipse cx="222" cy="195" rx="9" ry="5" fill="#c8612b"/>
+  <path d="M194 120l2-20 10 14z" fill="#d97a3a"/><path d="M212 112l10-14 2 20z" fill="#d97a3a"/>
+  <path d="M197 114l1-9 5 7z" fill="#f2a98a"/><path d="M215 111l5-7 1 9z" fill="#f2a98a"/>
+  <circle cx="208" cy="130" r="19" fill="#d97a3a"/>
+  <ellipse cx="209" cy="138" rx="8" ry="5.5" fill="#f3d2a8"/>
+  <circle cx="209" cy="136" r="2.3" fill="#3a2418"/>
+  <circle cx="201" cy="128" r="2.7" fill="#2b1a10"/><circle cx="216" cy="128" r="2.7" fill="#2b1a10"/>
+  <circle cx="198" cy="136" r="3.2" fill="#e8907a" opacity=".55"/><circle cx="220" cy="136" r="3.2" fill="#e8907a" opacity=".55"/>
+  <!-- žalud -->
+  <ellipse cx="210" cy="168" rx="5.5" ry="6.5" fill="#b07a45"/>
+  <ellipse cx="210" cy="162" rx="7" ry="4" fill="#6b4a33"/>
+  <ellipse cx="202" cy="167" rx="4" ry="3" fill="#c8612b"/><ellipse cx="218" cy="167" rx="4" ry="3" fill="#c8612b"/>
+
+  <!-- medvědí tlapa kolem veverky -->
+  <path d="M160 150q22 8 32 26" fill="none" stroke="#8b5a3c" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- jedna šála pro oba -->
+  <path d="M100 126q30 16 60 0l2 12q-32 18-64 0z" fill="url(#scarf)"/>
+  <path d="M158 127q20 9 36 15v9q-18-5-34-13z" fill="url(#scarf)"/>
+  <path d="M192 142q16 10 34 0v9q-18 10-34 0z" fill="url(#scarf)"/>
+  <path d="M138 138l12 34-12 4-8-36z" fill="url(#scarf)"/>
+  <path d="M139 175l-1 6M143 174l0 6M147 172l1 6" stroke="#b3262e" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,7 +1,9 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261214';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261214';
+import { matchGame } from './matcher.js?v=20261215';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261215';
+import { applyTheme } from './themes.js?v=20261215';
+import { pauseParticles } from './particles.js?v=20261215';
 
 const MAX_IMAGE_SIDE = 2400;   // větší fotky se zmenší (rychlejší OCR)
 const params = new URLSearchParams(location.search);
@@ -16,6 +18,8 @@ let onProgress = () => {};
 
 function show(name) {
   for (const s of screens) $(`screen-${s}`).hidden = s !== name;
+  // při focení a čtení textu potřebuje telefon výkon – částice zastavit
+  pauseParticles(name === 'camera' || name === 'processing');
   window.scrollTo(0, 0);
 }
 
@@ -214,19 +218,10 @@ function animateHighlights(canvas, rects) {
 
 // ---------- Tok hry ----------
 
-/** Přepne vizuální motiv (viz body[data-theme] v css/style.css). */
-function setTheme(theme) {
-  if (theme) document.body.dataset.theme = theme;
-  else delete document.body.dataset.theme;
-  // barva lišty prohlížeče na mobilu
-  const barCol = { vanoce: '#14263d', vtipy: '#ffd43b', zviratka: '#bfe3f7' };
-  document.querySelector('meta[name="theme-color"]').content = barCol[theme] || '#1a1816';
-}
-
 function showStartError(text) {
   $('start-error').textContent = text;
   $('start-error').hidden = false;
-  setTheme(null);
+  applyTheme(null);
   show('start');
 }
 
@@ -252,7 +247,7 @@ async function selectGame(name) {
   }
 
   game = g;
-  setTheme(g.theme);
+  applyTheme(g.theme, { image: g.image });
   $('game-title').textContent = g.title || '';
   const hint = gameHint(g);
   $('game-hint-text').textContent = hint;
@@ -384,7 +379,7 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
     const url = new URL(location.href);
     url.searchParams.delete('hra');
     history.replaceState(null, '', url);
-    setTheme(null);
+    applyTheme(null);
     game = null;
     $('game-name').value = '';        // dříve zadaný název smazat
     $('start-error').hidden = true;

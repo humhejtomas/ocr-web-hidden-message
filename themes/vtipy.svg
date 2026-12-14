@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    /* vrtění ocáskem – otáčí se kolem místa, kde ocásek vyrůstá z těla */
+    .dog-tail { transform-box: view-box; transform-origin: 110px 178px; animation: wag 0.5s ease-in-out infinite alternate; }
+    @keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+    @media (prefers-reduced-motion: reduce) { .dog-tail { animation: none; } }
+  </style>
+  <!-- komiksový výbuch v pozadí -->
+  <path d="M150 8l18 34 36-22-6 40 40-4-26 30 36 18-38 12 24 32-40-8 2 40-32-26-18 36-14-38-34 24 6-40-40 6 26-30-34-20 38-10-22-34 40 10 2-40 30 28z"
+        fill="#ff922b" stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- konfety -->
+  <g stroke="#2b2b2b" stroke-width="1.5">
+    <rect x="30" y="40" width="10" height="10" fill="#4dabf7" transform="rotate(20 35 45)"/>
+    <rect x="270" y="150" width="10" height="10" fill="#e03131" transform="rotate(-15 275 155)"/>
+    <circle cx="52" cy="160" r="6" fill="#e03131"/>
+    <circle cx="290" cy="100" r="5" fill="#69db7c"/>
+    <rect x="20" y="110" width="8" height="14" fill="#69db7c" transform="rotate(35 24 117)"/>
+  </g>
+  <!-- ocásek (vrtí se) -->
+  <g class="dog-tail">
+    <path d="M110 178q-34-4-40-34" fill="none" stroke="#2b2b2b" stroke-width="14" stroke-linecap="round"/>
+    <path d="M110 178q-34-4-40-34" fill="none" stroke="#f4c27a" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <!-- tělo -->
+  <ellipse cx="150" cy="176" rx="44" ry="30" fill="#f4c27a" stroke="#2b2b2b" stroke-width="4"/>
+  <ellipse cx="150" cy="183" rx="24" ry="17" fill="#fff2dc"/>
+  <ellipse cx="121" cy="168" rx="9" ry="7" fill="#8d5a2b"/>
+  <ellipse cx="132" cy="203" rx="14" ry="7" fill="#f4c27a" stroke="#2b2b2b" stroke-width="3"/>
+  <ellipse cx="168" cy="203" rx="14" ry="7" fill="#f4c27a" stroke="#2b2b2b" stroke-width="3"/>
+  <!-- plandavé uši -->
+  <path d="M112 86q-34 4-30 50 4 20 20 12 8-30 22-50z" fill="#8d5a2b" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M188 86q34 4 30 50-4 20-20 12-8-30-22-50z" fill="#8d5a2b" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <!-- hlava -->
+  <ellipse cx="150" cy="114" rx="48" ry="42" fill="#f4c27a" stroke="#2b2b2b" stroke-width="4"/>
+  <ellipse cx="170" cy="112" rx="15" ry="13" fill="#8d5a2b"/>
+  <!-- oči -->
+  <circle cx="131" cy="112" r="9" fill="#fff" stroke="#2b2b2b" stroke-width="2.5"/>
+  <circle cx="170" cy="112" r="9" fill="#fff" stroke="#2b2b2b" stroke-width="2.5"/>
+  <circle cx="133" cy="114" r="4.5" fill="#2b2b2b"/>
+  <circle cx="172" cy="114" r="4.5" fill="#2b2b2b"/>
+  <circle cx="135" cy="112" r="1.5" fill="#fff"/>
+  <circle cx="174" cy="112" r="1.5" fill="#fff"/>
+  <!-- čumák a jazyk -->
+  <ellipse cx="150" cy="135" rx="22" ry="15" fill="#fff2dc" stroke="#2b2b2b" stroke-width="3"/>
+  <ellipse cx="150" cy="128" rx="9" ry="6" fill="#2b2b2b"/>
+  <ellipse cx="147" cy="126" rx="3" ry="1.6" fill="#fff" opacity=".7"/>
+  <path d="M150 134v5M138 138q12 10 24 0" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M145 143q5 14 10 0z" fill="#ff6b81" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/>
+  <!-- policejní čepice -->
+  <path d="M108 80q42-44 84 0l-5 12h-74z" fill="#1f4e9c" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M110 90q40 14 80 0l-3 10q-37 14-74 0z" fill="#16325f" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M150 54l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd43b" stroke="#2b2b2b" stroke-width="1.5"/>
+  <!-- tlapka s lupou -->
+  <path d="M218 140l-14 18" stroke="#8d5a2b" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="202" cy="162" rx="11" ry="9" fill="#f4c27a" stroke="#2b2b2b" stroke-width="3"/>
+  <circle cx="232" cy="124" r="20" fill="#d0ebff" fill-opacity=".75" stroke="#2b2b2b" stroke-width="5"/>
+  <path d="M222 116a12 12 0 0 1 10-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <!-- bublina -->
+  <path d="M226 24h70a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18h-46l-22 18 6-18h-8a18 18 0 0 1-18-18V42a18 18 0 0 1 18-18z"
+        fill="#fff" stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round"/>
+  <text x="261" y="58" text-anchor="middle" font-family="'Baloo 2', 'Comic Sans MS', sans-serif" font-weight="800" font-size="22" fill="#e03131">HA HA!</text>
+</svg>

@@ -12,8 +12,9 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261214';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261214';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261215';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261215';
+    import { THEMES } from './js/themes.js?v=20261215';
 
     // Hry v games/, které se mají zkontrolovat (doplňte při přidání hry).
     const PUBLISHED = ['vanoce', 'pizduch', 'kuzlatko'];
@@ -188,10 +189,22 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       await testAsync(`hra „${slug}“: načte se a tajenka sedí`, async () => {
         const g = await loadGame(slug);
         assert(g.title && g.book && g.page && g.secret && g.theme, 'chybí povinné pole');
+        assert(THEMES[g.theme], `neznámý motiv „${g.theme}“`);
         eq(markedSecret(g.text), compactSecret(g.secret), 'označená písmena vs. secret:');
         const r = matchGame(g.text, fakeOcr(g.text));
         assert(r.ok, 'stránka nerozpoznána');
         eq(r.missing, []);
+      });
+    }
+
+    for (const [id, t] of Object.entries(THEMES)) {
+      await testAsync(`motiv „${id}“: úplný a ilustrace se načte`, async () => {
+        assert(t.name && t.style && t.bar && t.vars, 'chybí povinné pole');
+        assert(['soft', 'comic', 'storybook'].includes(t.style), `neznámý tvar „${t.style}“`);
+        for (const k of ['page-bg', 'page-fg', 'card', 'ink', 'accent']) assert(t.vars[k], `chybí barva --${k}`);
+        const res = await fetch(t.art, { cache: 'no-store' });
+        assert(res.ok, `${t.art}: ${res.status}`);
+        assert((await res.text()).trim().startsWith('<svg'), `${t.art} není SVG`);
       });
     }
 

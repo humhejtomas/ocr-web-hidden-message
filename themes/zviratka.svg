@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+  <style>
+    .butterfly { transform-box: view-box; transform-origin: 249px 108px; animation: flutter 3s ease-in-out infinite; }
+    @keyframes flutter {
+      0%, 100% { transform: translate(0, 0) scaleX(1); }
+      25%      { transform: translate(-6px, -8px) scaleX(0.6); }
+      50%      { transform: translate(4px, -12px) scaleX(1); }
+      75%      { transform: translate(8px, -4px) scaleX(0.6); }
+    }
+    @media (prefers-reduced-motion: reduce) { .butterfly { animation: none; } }
+  </style>
+  <!-- slunce -->
+  <g stroke="#f2b632" stroke-width="3" stroke-linecap="round">
+    <path d="M272 10v8M272 62v8M242 40h8M294 40h8M251 19l6 6M287 55l6 6M251 61l6-6M287 25l6-6"/>
+  </g>
+  <circle cx="272" cy="40" r="17" fill="#ffd43b"/>
+  <!-- mráčky -->
+  <g fill="#fff">
+    <ellipse cx="62" cy="38" rx="26" ry="11"/><ellipse cx="78" cy="30" rx="16" ry="11"/><ellipse cx="48" cy="32" rx="12" ry="9"/>
+    <ellipse cx="176" cy="22" rx="18" ry="7"/><ellipse cx="186" cy="17" rx="10" ry="7"/>
+  </g>
+  <!-- hory -->
+  <path d="M0 150L58 78l44 48 66-74 62 78 48-40 42 40v80H0z" fill="#b8c9d9"/>
+  <path d="M58 78l-14 17 9-3 7 6 6-8 6 3zM168 52l-18 21 11-4 7 8 9-9 10 4zM278 90l-12 10 7-1 5 5 5-5 7 1z" fill="#fff"/>
+  <!-- louky -->
+  <path d="M0 168q100-30 200-10t120-6v58H0z" fill="#8ccf7e"/>
+  <path d="M0 190q160-26 320 4v16H0z" fill="#69b85a"/>
+  <!-- kytičky -->
+  <g>
+    <circle cx="40" cy="186" r="4" fill="#ff8fab"/><circle cx="40" cy="186" r="1.6" fill="#ffd43b"/>
+    <circle cx="74" cy="176" r="4" fill="#fff"/><circle cx="74" cy="176" r="1.6" fill="#ffd43b"/>
+    <circle cx="262" cy="182" r="4" fill="#b197fc"/><circle cx="262" cy="182" r="1.6" fill="#ffd43b"/>
+    <circle cx="292" cy="170" r="4" fill="#ff8fab"/><circle cx="292" cy="170" r="1.6" fill="#ffd43b"/>
+    <circle cx="236" cy="196" r="4" fill="#fff"/><circle cx="236" cy="196" r="1.6" fill="#ffd43b"/>
+  </g>
+  <!-- motýlek -->
+  <g class="butterfly">
+    <ellipse cx="244" cy="108" rx="6" ry="8" fill="#ff8fab" transform="rotate(-25 244 108)"/>
+    <ellipse cx="254" cy="108" rx="6" ry="8" fill="#ffa8c5" transform="rotate(25 254 108)"/>
+    <path d="M249 102v12" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- kůzlátko -->
+  <g stroke="#5a4636" stroke-width="2.5" stroke-linejoin="round">
+    <!-- zadní nohy -->
+    <rect x="130" y="158" width="8" height="30" rx="3" fill="#ece4d6"/>
+    <rect x="174" y="158" width="8" height="30" rx="3" fill="#ece4d6"/>
+    <!-- ocásek -->
+    <path d="M122 140q-10-8-5-18 7 5 9 14z" fill="#fbf7f0"/>
+    <!-- tělo -->
+    <ellipse cx="158" cy="150" rx="38" ry="23" fill="#fbf7f0" stroke-width="3"/>
+    <ellipse cx="146" cy="146" rx="12" ry="8" fill="#d9b48f" stroke="none"/>
+    <!-- přední nohy -->
+    <rect x="142" y="162" width="8" height="28" rx="3" fill="#fbf7f0"/>
+    <rect x="186" y="160" width="8" height="28" rx="3" fill="#fbf7f0"/>
+    <!-- krk a hlava -->
+    <ellipse cx="190" cy="132" rx="12" ry="19" transform="rotate(30 190 132)" fill="#fbf7f0"/>
+    <path d="M196 100q-5-14 5-20M205 98q1-13 11-15" fill="none" stroke="#a07850" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="185" cy="108" rx="12" ry="5" transform="rotate(-22 185 108)" fill="#d9b48f"/>
+    <ellipse cx="203" cy="113" rx="19" ry="15" transform="rotate(18 203 113)" fill="#fbf7f0" stroke-width="3"/>
+    <ellipse cx="218" cy="121" rx="10" ry="8" fill="#f3d9c8"/>
+    <path d="M213 130l-2 10 7-6z" fill="#fbf7f0"/>
+  </g>
+  <circle cx="204" cy="107" r="3.6" fill="#2b1a10"/>
+  <circle cx="205.3" cy="105.8" r="1.2" fill="#fff"/>
+  <circle cx="221" cy="119" r="1.6" fill="#5a4636"/>
+  <path d="M215 125q4 3 8 0" fill="none" stroke="#5a4636" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="208" cy="118" r="4" fill="#ff8fab" opacity=".45"/>
+  <!-- obojek se zvonečkem -->
+  <path d="M180 126q9 6 18 0" fill="none" stroke="#d64545" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="189" cy="134" r="4.5" fill="#f2c14e" stroke="#5a4636" stroke-width="1.5"/>
+  <!-- kopýtka -->
+  <g fill="#5a4636">
+    <rect x="130" y="184" width="8" height="5" rx="1.5"/><rect x="174" y="184" width="8" height="5" rx="1.5"/>
+    <rect x="142" y="186" width="8" height="5" rx="1.5"/><rect x="186" y="184" width="8" height="5" rx="1.5"/>
+  </g>
+</svg>
