@@ -9,12 +9,13 @@
 //   bar:        barva lišty prohlížeče na mobilu
 //   vars:       barvy a písma – CSS proměnné (--název), viz začátek css/style.css
 //   particles:  padající částice, viz js/particles.js (null = žádné)
+//   icons:      sada obrázků pro pexeso a chytání, viz js/minigames/icons.js
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261226';
+import { startParticles } from './particles.js?v=20261227';
 
-const ASSET_VERSION = '20261226';
+const ASSET_VERSION = '20261227';
 
 export const THEMES = {
   vanoce: {
@@ -39,6 +40,7 @@ export const THEMES = {
       'secondary': '#2f6b4f',
       'scan-line': 'rgba(47, 107, 79, 0.25)',
     },
+    icons: 'vanoce',
     particles: { type: 'snow', count: 40 },
   },
 
@@ -65,6 +67,7 @@ export const THEMES = {
       'secondary-bg': '#a5d8ff',
       'scan-line': 'rgba(25, 113, 194, 0.25)',
     },
+    icons: 'zakladni',
     particles: null,
   },
 
@@ -95,6 +98,7 @@ export const THEMES = {
       'scan-line': 'rgba(79, 138, 60, 0.25)',
       'card-shadow': 'rgba(47, 74, 42, 0.25)',
     },
+    icons: 'priroda',
     particles: null,
   },
 
@@ -122,6 +126,7 @@ export const THEMES = {
       'clue-bg': '#eef6fc',
       'clue-border': '#a9c9e6',
     },
+    icons: 'vanoce',
     particles: { type: 'snow', count: 45, size: [1.5, 3.8] },
   },
 
@@ -148,6 +153,7 @@ export const THEMES = {
       'clue-bg': '#fdf0df',
       'clue-border': '#e0b98c',
     },
+    icons: 'priroda',
     particles: { type: 'leaf', count: 16, colors: ['#e8590c', '#f08c00', '#fab005', '#c92a2a', '#a0522d'] },
   },
 
@@ -176,6 +182,7 @@ export const THEMES = {
       'clue-bg': '#fff0f6',
       'clue-border': '#faa2c1',
     },
+    icons: 'priroda',
     particles: { type: 'petal', count: 22, colors: ['#f783ac', '#faa2c1', '#fcc2d7', '#ffffff'] },
   },
 
@@ -205,6 +212,7 @@ export const THEMES = {
       'clue-border': '#ffd8a8',
     },
     // jemný letní „chmýří“ – pomalé světlé tečky
+    icons: 'more',
     particles: { type: 'petal', count: 14, colors: ['#fff3bf', '#ffe066', '#ffffff'], size: [2, 4], speed: [8, 20], opacity: [0.5, 0.9] },
   },
 
@@ -236,6 +244,7 @@ export const THEMES = {
       'card-shadow': 'rgba(20, 60, 30, 0.3)',
     },
     // jen občas padající list (další padají přímo v ilustraci)
+    icons: 'priroda',
     particles: { type: 'leaf', count: 4, colors: ['#74b816', '#94d82d', '#a0522d', '#d9a441'], speed: [12, 28] },
   },
 
@@ -264,6 +273,7 @@ export const THEMES = {
       'clue-bg': '#e7f5ff',
       'clue-border': '#a5d8ff',
     },
+    icons: 'more',
     particles: { type: 'bubble', count: 16 },
   },
 
@@ -292,6 +302,7 @@ export const THEMES = {
       'clue-bg': '#f3f0ff',
       'clue-border': '#b197fc',
     },
+    icons: 'vesmir',
     particles: { type: 'star', count: 45 },
   },
 
@@ -323,6 +334,7 @@ export const THEMES = {
       'card-shadow': 'rgba(70, 20, 90, 0.3)',
     },
     // kouzelné jiskry – blikají na místě
+    icons: 'zakladni',
     particles: { type: 'star', count: 25, colors: ['#fff3bf', '#fcc419', '#ffd6f5', '#ffffff'], size: [1, 2.8] },
   },
 
@@ -351,6 +363,7 @@ export const THEMES = {
       'clue-bg': '#f1f5f9',
       'clue-border': '#b9c8d8',
     },
+    icons: 'priroda',
     particles: null,
   },
 
@@ -379,6 +392,7 @@ export const THEMES = {
       'clue-bg': '#e3fafc',
       'clue-border': '#99e9f2',
     },
+    icons: 'sport',
     particles: null,
   },
 
@@ -410,6 +424,7 @@ export const THEMES = {
       'card-shadow': 'rgba(5, 10, 40, 0.45)',
     },
     // jemný zlatý třpyt
+    icons: 'vesmir',
     particles: { type: 'star', count: 30, colors: ['#ffffff', '#ffe8a3', '#fcc419'], size: [0.8, 2.2] },
   },
 
@@ -438,6 +453,7 @@ export const THEMES = {
       'clue-bg': '#f3f8f4',
       'clue-border': '#c9dccf',
     },
+    icons: 'priroda',
     particles: null,
   },
 
@@ -466,6 +482,7 @@ export const THEMES = {
       'clue-bg': '#fff0f3',
       'clue-border': '#ffc9c9',
     },
+    icons: 'zakladni',
     particles: null,
   },
 
@@ -494,6 +511,7 @@ export const THEMES = {
       'clue-bg': '#fff4e6',
       'clue-border': '#1b2a3a',
     },
+    icons: 'sport',
     particles: null,
   },
 
@@ -524,6 +542,7 @@ export const THEMES = {
       'clue-border': '#f3c99b',
       'card-shadow': 'rgba(90, 30, 10, 0.3)',
     },
+    icons: 'jidlo',
     particles: null,
   },
 
@@ -553,6 +572,7 @@ export const THEMES = {
       'clue-border': '#120b2e',
     },
     // neonové hvězdičky blikají na místě
+    icons: 'zakladni',
     particles: { type: 'star', count: 22, colors: ['#22e6ff', '#ff3df2', '#a3ff3d', '#ffe14d'], size: [1, 2.4] },
   },
 
@@ -581,6 +601,7 @@ export const THEMES = {
       'clue-bg': '#f8f9fa',
       'clue-border': '#212529',
     },
+    icons: 'sport',
     particles: null,
   },
 
@@ -610,6 +631,7 @@ export const THEMES = {
       'clue-bg': '#e7f5ff',
       'clue-border': '#a5d8ff',
     },
+    icons: 'sport',
     particles: { type: 'snow', count: 40, size: [1.5, 3.6] },
   },
 };

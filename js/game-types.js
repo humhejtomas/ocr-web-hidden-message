@@ -30,7 +30,7 @@ export const GAME_TYPES = {
   },
   pexeso: {
     name: 'Pexeso',
-    ready: false,
+    ready: true,
     settings: [
       { key: 'pairs', label: 'Počet dvojic', kind: 'number', default: 6, min: 3, max: 10 },
     ],

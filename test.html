@@ -12,15 +12,16 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261226';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261226';
-    import { THEMES } from './js/themes.js?v=20261226';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261226';
-    import { REPO } from './js/config.js?v=20261226';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261226';
-    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261226';
-    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261226';
-    import { hasMinigame, loadMinigame } from './js/minihry/index.js?v=20261226';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261227';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261227';
+    import { THEMES } from './js/themes.js?v=20261227';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261227';
+    import { REPO } from './js/config.js?v=20261227';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261227';
+    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261227';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261227';
+    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261227';
+    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261227';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -301,6 +302,25 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       }
     });
 
+    test('obrázky miniher: sady jsou úplné a SVG platné', () => {
+      const maxPairs = GAME_TYPES.pexeso.settings.find(s => s.key === 'pairs').max;
+      for (const [id, set] of Object.entries(ICON_SETS)) {
+        assert(set.name, `${id}: chybí název`);
+        assert(set.icons.length >= maxPairs, `${id}: jen ${set.icons.length} obrázků, pexeso jich potřebuje ${maxPairs}`);
+        eq(new Set(set.icons.map(i => i[0])).size, set.icons.length, `${id}: dvě stejná id:`);
+        for (const icon of set.icons) {
+          assert(icon[1], `${id}/${icon[0]}: chybí popis`);
+          const doc = new DOMParser().parseFromString(iconSvg(icon).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml');
+          assert(!doc.querySelector('parsererror'), `${id}/${icon[0]}: vadné SVG`);
+          assert(!/\sid=/.test(icon[2]), `${id}/${icon[0]}: id by se na stránce opakovalo`);
+        }
+      }
+      for (const [id, t] of Object.entries(THEMES)) assert(ICON_SETS[t.icons], `motiv ${id}: neznámá sada obrázků „${t.icons}“`);
+      eq(iconSet({ icons: 'neznama' }), ICON_SETS[DEFAULT_SET], 'neznámá sada → základní:');
+      const picked = pickIcons(THEMES.vanoce, 10);
+      eq(new Set(picked.map(i => i[0])).size, 10, 'vybrané obrázky se opakují:');
+    });
+
     test('admin: motivy se řadí podle češtiny', () => {
       // „ch“ je v češtině samostatné písmeno za „h“, „č“ za „c“
       eq(['Chata', 'Hory', 'Cukr', 'Čaj'].sort((a, b) => a.localeCompare(b, 'cs')), ['Cukr', 'Čaj', 'Hory', 'Chata']);
@@ -317,7 +337,7 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
     for (const [id, t] of Object.entries(GAME_TYPES)) {
       if (id === BOOK || !t.ready) continue;
       await testAsync(`minihra „${id}“: hotová má modul se start()`, async () => {
-        assert(hasMinigame(id), 'chybí v js/minihry/index.js');
+        assert(hasMinigame(id), 'chybí v js/minigames/index.js');
         const mod = await loadMinigame(id);
         eq(typeof mod.start, 'function', 'start:');
         assert(mod.hint, 'chybí krátký pokyn (hint)');
@@ -341,6 +361,34 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
         fire('pointerdown', 10, 10);
         for (let y = 10; y < r.height; y += 30) for (let x = 10; x < r.width; x += 20) fire('pointermove', x, y);
         fire('pointerup', r.width - 10, r.height - 10);
+        await new Promise(res => setTimeout(res, 2000));
+        eq(done, 1, 'dokončení zavoláno:');
+      } finally {
+        game.stop();
+        box.remove();
+      }
+    });
+
+    await testAsync('pexeso: najdou se všechny dvojice a zavolá se dokončení', async () => {
+      const mod = await loadMinigame('pexeso');
+      eq([6, 8, 12, 16, 20].map(mod.columns), [3, 4, 4, 4, 5], 'sloupce:');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:0;top:0;width:340px;opacity:0;';
+      document.body.appendChild(box);
+      let done = 0;
+      const game = mod.start(box, { pairs: 4 }, THEMES.more, () => done++);
+      try {
+        const cards = [...box.querySelectorAll('button')];
+        eq(cards.length, 8, 'karet:');
+        // nejdřív dvě různé karty – nic se nestane, otočí se zpět
+        const a = cards[0], b = cards.find(c => c.dataset.icon !== a.dataset.icon);
+        a.click(); b.click();
+        eq(box.querySelectorAll('.found').length, 0, 'různé karty nejsou dvojice:');
+        // pak všechny dvojice popořadě (třetí ťuknutí vrátí různé karty hned)
+        for (const id of new Set(cards.map(c => c.dataset.icon))) {
+          for (const c of cards.filter(c => c.dataset.icon === id)) c.click();
+        }
+        eq(box.querySelectorAll('.found').length, 8, 'nalezené karty:');
         await new Promise(res => setTimeout(res, 2000));
         eq(done, 1, 'dokončení zavoláno:');
       } finally {

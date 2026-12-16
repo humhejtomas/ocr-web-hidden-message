@@ -36,7 +36,7 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | [js/ocr.js](js/ocr.js), [js/highlight.js](js/highlight.js) | Čtení textu z fotky a kreslení zvýrazňovače (hra i admin) |
 | [js/config.js](js/config.js) | Repozitář na GitHubu, kam admin ukládá |
 | [js/game-types.js](js/game-types.js) | Typy her (kniha, minihry) a jejich nastavení |
-| [js/minihry/](js/minihry/) | **Minihry** – každá je samostatný modul, seznam v [js/minihry/index.js](js/minihry/index.js) |
+| [js/minigames/](js/minigames/) | **Minihry** – každá je samostatný modul, seznam v [js/minigames/index.js](js/minigames/index.js) |
 | [js/celebration.js](js/celebration.js) | Konfety na obrazovce s tajenkou po minihře |
 
 ## Přidání hry přes admin
@@ -125,10 +125,16 @@ Soubor obsahuje `title`, `type`, `secret`, `theme`, `image` a `settings`:
 | Typ | Nastavení |
 |---|---|
 | `stiraci-los` – tajenku překrývá vrstva, hráč ji setře prstem | `cover`: `motiv` (barvy motivu), `zlato`, `jinovatka` (ojíněné okno); `revealAt`: po kolika % setřené plochy se zbytek odkryje (30–90, výchozí 60) |
+| `pexeso` – hledání dvojic obrázků, nedá se prohrát | `pairs`: počet dvojic (3–10, výchozí 6) |
+
+Obrázky pro pexeso jsou v [js/minigames/icons.js](js/minigames/icons.js) – sady
+*základní, vánoce, příroda, moře, vesmír, sport, jídlo*, každá po 10 obrázcích.
+Motiv si sadu vybere vlastností `icons` v [js/themes.js](js/themes.js)
+(neznámá sada = základní).
 
 Chybějící nebo neplatné nastavení hra nahradí výchozím. Nová minihra je modul
-v `js/minihry/` s funkcí `start(kontejner, nastavení, motiv, poDokončení, hra)`
-(popis v [js/minihry/index.js](js/minihry/index.js)); zapíše se do seznamu tamtéž
+v `js/minigames/` s funkcí `start(kontejner, nastavení, motiv, poDokončení, hra)`
+(popis v [js/minigames/index.js](js/minigames/index.js)); zapíše se do seznamu tamtéž
 a v [js/game-types.js](js/game-types.js) dostane `ready: true`.
 
 Hráč pak zadá „Moje hra“ (na velikosti písmen a diakritice nezáleží).
@@ -207,7 +213,7 @@ Soubor `.nojekyll` vypíná sestavování přes Jekyll – web se jen zkopíruje
 je rychlejší. Hry se načítají s `cache: 'no-store'`; GitHub Pages ale soubory drží
 až 10 minut ve své mezipaměti, takže nová hra se může objevit se zpožděním.
 Při změně kódu zvyšte verzi `?v=…` v [index.html](index.html) i v importech
-v `js/*.js` (i `js/minihry/`), `admin.html`, `tisk.html`, `test.html` a `ASSET_VERSION`
+v `js/*.js` (i `js/minigames/`), `admin.html`, `tisk.html`, `test.html` a `ASSET_VERSION`
 v [js/themes.js](js/themes.js) (všude stejně), aby prohlížeče nenačítaly starý kód.
 
 ## Omezení
