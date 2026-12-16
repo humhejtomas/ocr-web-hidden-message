@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Baloo+2:wght@500;700;800&family=Merienda:wght@600;800&family=Courier+Prime:wght@400;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261225">
+  <link rel="stylesheet" href="css/style.css?v=20261226">
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
-  <script type="module" src="js/app.js?v=20261225"></script>
+  <script type="module" src="js/app.js?v=20261226"></script>
 </head>
 <body>
   <main>
@@ -100,6 +100,25 @@
       <!-- Záloha, když prohlížeč nepodporuje fotoaparát ve stránce (např. bez HTTPS) -->
       <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
       <p id="lang-status" class="hint"></p>
+      <button type="button" class="link" data-action="change-game">Změnit hru</button>
+    </section>
+
+    <!-- 2m. Minihra (hry bez knihy) – obsah kreslí modul z js/minihry/ -->
+    <section id="screen-minigame" class="screen card" hidden>
+      <h2 id="minigame-title"></h2>
+      <p id="minigame-hint" class="minigame-hint"></p>
+      <div id="minigame" class="minigame"></div>
+      <p id="minigame-error" class="error" hidden></p>
+      <button type="button" class="link" data-action="change-game">Změnit hru</button>
+    </section>
+
+    <!-- 2t. Tajenka s oslavou (po dokončení minihry) -->
+    <section id="screen-secret" class="screen card secret-screen" hidden>
+      <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+      <div id="secret-art" class="secret-art"></div>
+      <p class="secret-label">🎉 Hotovo! Tajenka zní:</p>
+      <p id="secret-text" class="secret-text"></p>
+      <button type="button" class="primary" data-action="play-again">🔁 Hrát znovu</button>
       <button type="button" class="link" data-action="change-game">Změnit hru</button>
     </section>
 

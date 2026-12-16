@@ -1,22 +1,26 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261225';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261225';
-import { applyTheme } from './themes.js?v=20261225';
-import { pauseParticles } from './particles.js?v=20261225';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261225';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261225';
+import { matchGame } from './matcher.js?v=20261226';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261226';
+import { applyTheme, THEMES } from './themes.js?v=20261226';
+import { pauseParticles } from './particles.js?v=20261226';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261226';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261226';
+import { BOOK, checkSettings } from './game-types.js?v=20261226';
+import { loadMinigame } from './minihry/index.js?v=20261226';
+import { celebrate, stopCelebration } from './celebration.js?v=20261226';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 
 const $ = id => document.getElementById(id);
-const screens = ['start', 'capture', 'camera', 'processing', 'result'];
+const screens = ['start', 'capture', 'camera', 'processing', 'result', 'minigame', 'secret'];
 
 let game = null;
 
 function show(name) {
   for (const s of screens) $(`screen-${s}`).hidden = s !== name;
+  if (name !== 'secret') stopCelebration();
   // při focení a čtení textu potřebuje telefon výkon – částice zastavit
   pauseParticles(name === 'camera' || name === 'processing');
   window.scrollTo(0, 0);
@@ -166,11 +170,75 @@ async function selectGame(name) {
   url.searchParams.set('hra', g.title || g.slug);
   history.replaceState(null, '', url);
   $('start-note').textContent = '';
+  if (g.type !== BOOK) return startMinigame();
   show('capture');
   return true;
   // Čtečka textu se záměrně NEnačítá předem: zabírá hodně paměti a telefon by
   // pak při otevření fotoaparátu mohl prohlížeč na pozadí ukončit.
 }
+
+// ---------- Minihry (hry bez knihy) ----------
+
+let minigame = null;     // běžící minihra – kvůli úklidu
+let minigameRun = 0;     // pozdě načtený modul staré hry se už nespustí
+
+function stopMinigame() {
+  minigameRun++;
+  try { minigame?.stop(); } catch { /* nevadí */ }
+  minigame = null;
+  $('minigame').replaceChildren();
+}
+
+/** Spustí minihru načtené hry. Hráč ji nemůže prohrát ani nic nehoní čas. */
+async function startMinigame() {
+  stopMinigame();
+  const run = minigameRun;
+  const g = game;
+  $('minigame-title').textContent = g.title || '';
+  $('minigame-hint').textContent = '';
+  $('minigame-error').hidden = true;
+  show('minigame');
+  let mod;
+  try {
+    mod = await loadMinigame(g.type);
+  } catch {
+    if (run !== minigameRun) return false;
+    $('minigame-error').textContent = 'Hru se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.';
+    $('minigame-error').hidden = false;
+    return false;
+  }
+  if (run !== minigameRun) return false;
+  $('minigame-hint').textContent = mod.hint || '';
+  const theme = { ...(THEMES[g.theme] || {}), id: THEMES[g.theme] ? g.theme : null };
+  // neplatné hodnoty v souboru hry nahradí výchozí, ať minihra vždy jde
+  const { settings } = checkSettings(g.type, g.settings || {});
+  let done = false;
+  minigame = mod.start($('minigame'), settings, theme, () => {
+    if (done || run !== minigameRun) return;
+    done = true;
+    showSecret();
+  }, g);
+  return true;
+}
+
+/** Obrazovka s tajenkou a oslavou. */
+function showSecret() {
+  $('secret-text').textContent = game.secret || '';
+  $('secret-art').appendChild($('theme-art'));   // ilustrace motivu se jen přesune
+  show('secret');
+  celebrate($('confetti'));
+}
+
+/** Vrátí ilustraci motivu na obrazovku focení (kam patří). */
+function returnArt() {
+  const art = $('theme-art');
+  if (art.parentElement.id === 'secret-art') $('screen-capture').prepend(art);
+}
+
+$('screen-secret').querySelector('[data-action="play-again"]').addEventListener('click', () => {
+  returnArt();
+  startMinigame();
+});
 
 /** Fotka ze souboru (galerie nebo systémový fotoaparát). */
 async function handlePhoto(file) {
@@ -280,6 +348,8 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
     const url = new URL(location.href);
     url.searchParams.delete('hra');
     history.replaceState(null, '', url);
+    stopMinigame();
+    returnArt();
     applyTheme(null);
     game = null;
     $('game-name').value = '';        // dříve zadaný název smazat

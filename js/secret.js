@@ -2,7 +2,7 @@
 // převod mezi textem se značkami „za[hl]édli“ a čistým textem + množinou
 // označených znaků, úprava textu z OCR. Bez vazby na DOM, testuje test.html.
 
-import { compactSecret } from './matcher.js?v=20261225';
+import { compactSecret } from './matcher.js?v=20261226';
 
 const LETTER = /[\p{L}\p{N}]/u;
 

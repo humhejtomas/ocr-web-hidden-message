@@ -21,7 +21,7 @@ export const GAME_TYPES = {
   },
   'stiraci-los': {
     name: 'Stírací los',
-    ready: false,
+    ready: true,
     settings: [
       { key: 'cover', label: 'Krycí vrstva', kind: 'select', default: 'motiv',
         options: [['motiv', 'V barvách motivu'], ['zlato', 'Zlatá'], ['jinovatka', 'Ojíněné okno']] },

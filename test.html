@@ -12,14 +12,15 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261225';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261225';
-    import { THEMES } from './js/themes.js?v=20261225';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261225';
-    import { REPO } from './js/config.js?v=20261225';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261225';
-    import { GAME_TYPES, defaultSettings, checkSettings } from './js/game-types.js?v=20261225';
-    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261225';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261226';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261226';
+    import { THEMES } from './js/themes.js?v=20261226';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261226';
+    import { REPO } from './js/config.js?v=20261226';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261226';
+    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261226';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261226';
+    import { hasMinigame, loadMinigame } from './js/minihry/index.js?v=20261226';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -312,6 +313,41 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       catch (e) { failed++; li.className = 'fail'; li.textContent = '✗ ' + name + ': ' + e.message; console.error(e); }
       out.appendChild(li);
     }
+
+    for (const [id, t] of Object.entries(GAME_TYPES)) {
+      if (id === BOOK || !t.ready) continue;
+      await testAsync(`minihra „${id}“: hotová má modul se start()`, async () => {
+        assert(hasMinigame(id), 'chybí v js/minihry/index.js');
+        const mod = await loadMinigame(id);
+        eq(typeof mod.start, 'function', 'start:');
+        assert(mod.hint, 'chybí krátký pokyn (hint)');
+      });
+    }
+
+    await testAsync('stírací los: setřením se odkryje a zavolá dokončení', async () => {
+      const mod = await loadMinigame('stiraci-los');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:0;top:0;width:320px;opacity:0;';
+      document.body.appendChild(box);
+      let done = 0;
+      const game = mod.start(box, { cover: 'zlato', revealAt: 30 }, { id: null }, () => done++, { secret: 'TAJENKA' });
+      try {
+        const cover = box.querySelector('canvas');
+        assert(cover && cover.width > 0, 'krycí vrstva se nevykreslila');
+        eq(box.textContent.includes('TAJENKA'), true, 'tajenka pod vrstvou:');
+        const r = cover.getBoundingClientRect();
+        const fire = (type, x, y) => cover.dispatchEvent(new PointerEvent(type, {
+          pointerId: 7, bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + y }));
+        fire('pointerdown', 10, 10);
+        for (let y = 10; y < r.height; y += 30) for (let x = 10; x < r.width; x += 20) fire('pointermove', x, y);
+        fire('pointerup', r.width - 10, r.height - 10);
+        await new Promise(res => setTimeout(res, 2000));
+        eq(done, 1, 'dokončení zavoláno:');
+      } finally {
+        game.stop();
+        box.remove();
+      }
+    });
 
     await testAsync('neexistující hra hlásí „nenalezeno“', async () => {
       try { await loadGame('tahle-hra-neexistuje'); throw new Error('načetla se'); }

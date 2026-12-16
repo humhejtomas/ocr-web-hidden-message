@@ -35,6 +35,9 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 | [js/ocr-detect.js](js/ocr-detect.js) | Odhad čísla stránky a názvu knihy z přečteného textu (admin) |
 | [js/ocr.js](js/ocr.js), [js/highlight.js](js/highlight.js) | Čtení textu z fotky a kreslení zvýrazňovače (hra i admin) |
 | [js/config.js](js/config.js) | Repozitář na GitHubu, kam admin ukládá |
+| [js/game-types.js](js/game-types.js) | Typy her (kniha, minihry) a jejich nastavení |
+| [js/minihry/](js/minihry/) | **Minihry** – každá je samostatný modul, seznam v [js/minihry/index.js](js/minihry/index.js) |
+| [js/celebration.js](js/celebration.js) | Konfety na obrazovce s tajenkou po minihře |
 
 ## Přidání hry přes admin
 
@@ -101,6 +104,32 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 | `solved` | Zpráva po odhalení tajenky (nepovinné) |
 | `minCoverage` | Kolik textu musí OCR poznat, výchozí 0.5 = 50 % (nepovinné) |
 | `text` | Text stránky; tajenku označte hranatými závorkami, odstavce oddělte `\n\n` |
+
+### Minihry
+
+Hra jiného typu než `kniha` nepotřebuje knihu ani focení: hráč dohraje krátkou
+minihru (nejde prohrát, nic nehoní čas) a pak se mu ukáže tajenka s oslavou.
+Soubor obsahuje `title`, `type`, `secret`, `theme`, `image` a `settings`:
+
+```json
+{
+  "title": "Vánoční los",
+  "type": "stiraci-los",
+  "secret": "Hledej pod stromečkem",
+  "theme": "vanoce",
+  "image": null,
+  "settings": { "cover": "zlato", "revealAt": 60 }
+}
+```
+
+| Typ | Nastavení |
+|---|---|
+| `stiraci-los` – tajenku překrývá vrstva, hráč ji setře prstem | `cover`: `motiv` (barvy motivu), `zlato`, `jinovatka` (ojíněné okno); `revealAt`: po kolika % setřené plochy se zbytek odkryje (30–90, výchozí 60) |
+
+Chybějící nebo neplatné nastavení hra nahradí výchozím. Nová minihra je modul
+v `js/minihry/` s funkcí `start(kontejner, nastavení, motiv, poDokončení, hra)`
+(popis v [js/minihry/index.js](js/minihry/index.js)); zapíše se do seznamu tamtéž
+a v [js/game-types.js](js/game-types.js) dostane `ready: true`.
 
 Hráč pak zadá „Moje hra“ (na velikosti písmen a diakritice nezáleží).
 Odkaz, třeba do QR kódu: `https://…/?hra=Moje%20hra` – název se hráči jen předvyplní,
@@ -178,7 +207,7 @@ Soubor `.nojekyll` vypíná sestavování přes Jekyll – web se jen zkopíruje
 je rychlejší. Hry se načítají s `cache: 'no-store'`; GitHub Pages ale soubory drží
 až 10 minut ve své mezipaměti, takže nová hra se může objevit se zpožděním.
 Při změně kódu zvyšte verzi `?v=…` v [index.html](index.html) i v importech
-v `js/*.js`, `admin.html`, `tisk.html`, `test.html` a `ASSET_VERSION`
+v `js/*.js` (i `js/minihry/`), `admin.html`, `tisk.html`, `test.html` a `ASSET_VERSION`
 v [js/themes.js](js/themes.js) (všude stejně), aby prohlížeče nenačítaly starý kód.
 
 ## Omezení
