@@ -1,7 +1,7 @@
 // Stírací los: tajenka je překrytá vrstvou, hráč ji stírá prstem nebo myší.
 // Když je setřeno dost plochy (settings.revealAt %), zbytek se plynule odkryje.
 
-import { dragSurface, themeColors, reducedMotion, buzz, click, fanfare } from './common.js?v=20261230';
+import { dragSurface, themeColors, reducedMotion, buzz, click, fanfare } from './common.js?v=20261231';
 
 export const hint = 'Setři prstem vrstvu a odhal tajenku';
 

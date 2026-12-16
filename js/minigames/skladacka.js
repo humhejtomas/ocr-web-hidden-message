@@ -2,9 +2,9 @@
 // Dílky leží pod deskou, hráč je přetahuje prstem; blízko svého místa se samy
 // přichytí. Špatné místo nevadí – dílek prostě zůstane, kde ho hráč pustil.
 
-import { dragSurface, reducedMotion, buzz, click, fanfare } from './common.js?v=20261230';
-import { ICON_SETS } from './icons.js?v=20261230';
-import { ASSET_VERSION, IMAGE_PATH } from '../themes.js?v=20261230';
+import { dragSurface, reducedMotion, buzz, click, fanfare } from './common.js?v=20261231';
+import { ICON_SETS } from './icons.js?v=20261231';
+import { ASSET_VERSION, IMAGE_PATH } from '../themes.js?v=20261231';
 
 export const hint = 'Přetáhni dílky na své místo';
 

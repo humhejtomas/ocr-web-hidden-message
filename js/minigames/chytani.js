@@ -3,8 +3,8 @@
 // padají i jiné obrázky; ty se nepočítají, ale ani nic neberou.
 // Při omezení pohybu obrázky nepadají: v klidu se objeví a zase zmizí.
 
-import { pickIcons, iconSvg } from './icons.js?v=20261230';
-import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261230';
+import { pickIcons, iconSvg } from './icons.js?v=20261231';
+import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261231';
 
 export const hint = 'Ťukej na padající obrázky';
 
@@ -15,6 +15,8 @@ const CALM_LIFE_S = 3.5;     // jak dlouho je obrázek vidět bez pohybu
 const DECOY_SHARE = 0.4;     // podíl „jiných“ obrázků
 const AREA_VH = 0.5;         // výška plochy: polovina obrazovky…
 const AREA_MAX = 460;        // …nejvýš tolik px
+const SWAY = 8;              // pohupování do stran (px)
+const EDGE = SWAY + 6;       // odstup od okraje, ať obrázek nevyleze z rámečku
 
 /** Bude další obrázek ten správný? Nejvýš dva jiné po sobě. */
 export function nextIsGood(decoys, decoysInRow, random = Math.random()) {
@@ -42,6 +44,11 @@ export function start(container, settings, theme, onDone) {
   const area = document.createElement('div');
   area.className = 'catch-area';
   Object.assign(area.style, { position: 'relative', overflow: 'hidden' });
+  // rámeček nad obrázky (vnitřní stín plochy by padající obrázky překryly)
+  const border = document.createElement('div');
+  border.className = 'catch-frame';
+  Object.assign(border.style, { position: 'absolute', inset: '0', zIndex: '1', pointerEvents: 'none' });
+  area.appendChild(border);
   container.appendChild(area);
 
   const progress = document.createElement('div');
@@ -86,7 +93,7 @@ export function start(container, settings, theme, onDone) {
     // vodorovně ne moc blízko předchozímu
     let x = 0;
     for (let i = 0; i < 6; i++) {
-      x = Math.random() * Math.max(0, W - size);
+      x = EDGE + Math.random() * Math.max(0, W - size - 2 * EDGE);
       if (lastX < 0 || Math.abs(x - lastX) > size * 1.2) break;
     }
     lastX = x;
@@ -113,7 +120,7 @@ export function start(container, settings, theme, onDone) {
   }
 
   function position(item, t) {
-    const sway = calm ? 0 : Math.sin(t / 700 + item.phase) * 8;
+    const sway = calm ? 0 : Math.sin(t / 700 + item.phase) * SWAY;
     item.el.style.transform = `translate(${item.x + sway}px, ${item.y}px) rotate(${sway}deg)`;
   }
 

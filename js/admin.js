@@ -1,20 +1,20 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret, normalizeName } from './matcher.js?v=20261230';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261230';
-import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './game-types.js?v=20261230';
-import { THEMES } from './themes.js?v=20261230';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261230';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261230';
+import { matchGame, compactSecret, normalizeName } from './matcher.js?v=20261231';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261231';
+import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './game-types.js?v=20261231';
+import { THEMES } from './themes.js?v=20261231';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261231';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261231';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261230';
+} from './secret.js?v=20261231';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
   listDir, deleteFile,
-} from './github.js?v=20261230';
-import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261230';
-import { REPO, SITE_URL } from './config.js?v=20261230';
+} from './github.js?v=20261231';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261231';
+import { REPO, SITE_URL } from './config.js?v=20261231';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
