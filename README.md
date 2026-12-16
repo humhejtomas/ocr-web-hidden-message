@@ -41,7 +41,8 @@ jednotlivá písmena), jako by ji někdo označil zvýrazňovačem.
 Otevřete `admin.html` (např. `https://humhejtomas.github.io/ocr-web-hidden-message/admin.html`):
 
 1. **Přístup na GitHub** – jednou vložte token (viz níže). Uloží se jen v tomto prohlížeči.
-2. *(nepovinné)* **Existující hry** – seznam všech her (název, kniha, strana) s tlačítky
+2. *(nepovinné)* **Existující hry** – seznam všech her (název, typ, motiv; 10 na stránku,
+   hledání podle názvu a filtr podle typu, včetně filtru chybných her) s tlačítky
    *Upravit* a *Smazat*. Smazání se potvrzuje a smaže soubor hry (i její vlastní obrázek)
    přímo na GitHubu; vrátit ho jde jen z historie repozitáře.
 3. **Text stránky** – vyfoťte nebo nahrajte stránku knihy, text se přečte. Opravte chyby

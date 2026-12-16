@@ -1,11 +1,11 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261224';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261224';
-import { applyTheme } from './themes.js?v=20261224';
-import { pauseParticles } from './particles.js?v=20261224';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261224';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261224';
+import { matchGame } from './matcher.js?v=20261225';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261225';
+import { applyTheme } from './themes.js?v=20261225';
+import { pauseParticles } from './particles.js?v=20261225';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261225';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261225';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');

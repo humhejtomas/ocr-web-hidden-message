@@ -179,3 +179,11 @@ main > section.box:not([hidden]) { counter-increment: krok; }
 
 /* Nehotový typ hry v nabídce */
 select option:disabled { color: #9a9284; }
+
+/* Hledání, filtr a stránkování seznamu her */
+.games-filter > input { flex: 1 1 180px; }
+.games-filter > select { flex: 0 1 190px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.pager span { color: var(--muted); font-size: 0.92rem; }
+.games-list .warn-type { color: var(--warn); font-weight: 600; }
+.games-list .info span span { font-size: inherit; }

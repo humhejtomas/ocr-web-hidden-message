@@ -1,20 +1,20 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261224';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261224';
-import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './game-types.js?v=20261224';
-import { THEMES } from './themes.js?v=20261224';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261224';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261224';
+import { matchGame, compactSecret, normalizeName } from './matcher.js?v=20261225';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261225';
+import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './game-types.js?v=20261225';
+import { THEMES } from './themes.js?v=20261225';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261225';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261225';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261224';
+} from './secret.js?v=20261225';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
   listDir, deleteFile,
-} from './github.js?v=20261224';
-import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261224';
-import { REPO, SITE_URL } from './config.js?v=20261224';
+} from './github.js?v=20261225';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261225';
+import { REPO, SITE_URL } from './config.js?v=20261225';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
@@ -139,7 +139,9 @@ async function refreshGames() {
   const run = ++gamesRun;
   const list = $('games-list');
   if (!getToken()) {
+    list.allGames = [];
     list.replaceChildren();
+    $('games-pager').hidden = true;
     setStatus('games-status', 'Seznam her se zobrazí po vložení tokenu (část Přístup na GitHub).', 'warn');
     return;
   }
@@ -151,23 +153,77 @@ async function refreshGames() {
       const slug = f.name.replace(/\.json$/i, '');
       try {
         const g = JSON.parse(await getFileText(f.path));
-        return { slug, path: f.path, title: g.title || slug, book: g.book || '', page: g.page || '', image: g.image || null };
+        return {
+          slug, path: f.path, title: g.title || slug, type: g.type || '', theme: g.theme || '',
+          book: g.book || '', page: g.page || '', image: g.image || null,
+        };
       } catch {
         return { slug, path: f.path, title: slug, broken: true };
       }
     }));
     if (run !== gamesRun) return;
     games.sort((a, b) => a.title.localeCompare(b.title, 'cs'));
-    list.replaceChildren(...games.map(g => gameItem(g, games)));
-    setStatus('games-status', games.length ? `Her v repozitáři: ${games.length}` : 'V repozitáři zatím není žádná hra.');
+    list.allGames = games;
+    renderGames();
   } catch (err) {
     if (run !== gamesRun) return;
+    list.allGames = [];
     list.replaceChildren();
+    $('games-pager').hidden = true;
     setStatus('games-status', `Seznam her se nepodařilo načíst: ${err.message}`, 'error');
   } finally {
     if (run === gamesRun) $('games-refresh').disabled = false;
   }
 }
+
+// ---------- Hledání, filtr a stránkování výpisu ----------
+
+const GAMES_PER_PAGE = 10;
+let gamesPage = 1;
+
+function fillTypeFilter() {
+  const sel = $('games-type');
+  sel.replaceChildren(new Option('Všechny typy', ''));
+  for (const [id, t] of Object.entries(GAME_TYPES)) sel.add(new Option(t.name, id));
+  sel.add(new Option('⚠ chybné (bez typu, neznámý typ, poškozený soubor)', '?'));
+}
+
+/** Hry, které odpovídají hledání (bez ohledu na diakritiku a velikost písmen) a filtru typu. */
+function filteredGames() {
+  const q = normalizeName($('games-search').value);
+  const type = $('games-type').value;
+  return ($('games-list').allGames || []).filter(g => {
+    if (q && !normalizeName(g.title).includes(q) && !g.slug.includes(q)) return false;
+    if (type === '?') return g.broken || !GAME_TYPES[g.type];   // chybné hry: k opravě nebo smazání
+    return !type || g.type === type;
+  });
+}
+
+/** Vykreslí jednu stránku výpisu; stránkování jen když je her víc než na jednu stránku. */
+function renderGames() {
+  const all = $('games-list').allGames || [];
+  const shown = filteredGames();
+  const pages = Math.max(1, Math.ceil(shown.length / GAMES_PER_PAGE));
+  gamesPage = Math.min(Math.max(1, gamesPage), pages);
+  const from = (gamesPage - 1) * GAMES_PER_PAGE;
+  $('games-list').replaceChildren(...shown.slice(from, from + GAMES_PER_PAGE).map(g => gameItem(g, all)));
+
+  $('games-pager').hidden = pages <= 1;
+  $('games-page').textContent = `Strana ${gamesPage} z ${pages}`;
+  $('games-prev').disabled = gamesPage <= 1;
+  $('games-next').disabled = gamesPage >= pages;
+
+  const filtering = $('games-search').value.trim() || $('games-type').value;
+  if (!all.length) setStatus('games-status', 'V repozitáři zatím není žádná hra.');
+  else if (!filtering) setStatus('games-status', `Her v repozitáři: ${all.length}`);
+  else if (!shown.length) setStatus('games-status', `Žádná hra neodpovídá hledání (her celkem: ${all.length}).`, 'warn');
+  else setStatus('games-status', `Nalezeno ${shown.length} z ${all.length} her`);
+}
+
+$('games-search').addEventListener('input', () => { gamesPage = 1; renderGames(); });
+$('games-type').addEventListener('change', () => { gamesPage = 1; renderGames(); });
+$('games-prev').addEventListener('click', () => { gamesPage--; renderGames(); });
+$('games-next').addEventListener('click', () => { gamesPage++; renderGames(); });
 
 function gameItem(g, all) {
   const li = document.createElement('li');
@@ -175,10 +231,19 @@ function gameItem(g, all) {
   info.className = 'info';
   const name = document.createElement('b');
   name.textContent = g.title;
+  // typ a motiv; u knihy navíc kniha a strana
   const detail = document.createElement('span');
-  detail.textContent = g.broken
-    ? `${g.path} – soubor se nepodařilo přečíst`
-    : `${g.book || 'bez názvu knihy'} · strana ${g.page || '?'} · ${g.path}`;
+  const type = GAME_TYPES[g.type];
+  if (g.broken) {
+    detail.textContent = `${g.path} – soubor se nepodařilo přečíst`;
+  } else {
+    const typeEl = document.createElement('span');
+    typeEl.textContent = type ? type.name.replace(/ \(.*\)$/, '') : (g.type ? `⚠ neznámý typ „${g.type}“` : '⚠ bez typu');
+    if (!type) typeEl.className = 'warn-type';
+    const book = g.type === BOOK ? ` (${g.book || 'bez názvu knihy'}, str. ${g.page || '?'})` : '';
+    const theme = THEMES[g.theme] ? THEMES[g.theme].name : (g.theme ? `neznámý „${g.theme}“` : 'Detektivní');
+    detail.append(typeEl, `${book} · motiv ${theme} · ${g.path}`);
+  }
   info.append(name, detail);
 
   const actions = document.createElement('div');
@@ -842,6 +907,7 @@ window.addEventListener('beforeunload', e => {
 // ---------- Start ----------
 
 fillTypes();
+fillTypeFilter();
 setType(BOOK);   // nová hra: nejčastější typ, admin ho může změnit
 renderThemePreview();
 updateSlug();
