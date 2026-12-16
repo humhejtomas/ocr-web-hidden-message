@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Skryté vzkazy – správa her</title>
-  <link rel="stylesheet" href="css/admin.css?v=20261223">
+  <link rel="stylesheet" href="css/admin.css?v=20261224">
   <!-- Otisk (integrity) zaručí, že se načte přesně tato verze knihovny –
        admin stránka pracuje s GitHub tokenem, cizí kód sem nesmí. -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
           integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"
           crossorigin="anonymous" defer></script>
   <!-- QR kódy s odkazem na hru (knihovna je přímo v repozitáři) -->
-  <script src="js/vendor/qrcode.js?v=20261223" defer></script>
-  <script type="module" src="js/admin.js?v=20261223"></script>
+  <script src="js/vendor/qrcode.js?v=20261224" defer></script>
+  <script type="module" src="js/admin.js?v=20261224"></script>
 </head>
 <body>
   <main>
@@ -24,7 +24,7 @@
 
     <!-- 1. Token -->
     <section class="box" id="sec-token">
-      <h2><span class="num">1</span> Přístup na GitHub</h2>
+      <h2><span class="num"></span> Přístup na GitHub</h2>
       <p id="token-status" class="status"></p>
       <div id="token-form" class="stack">
         <label>GitHub token
@@ -40,7 +40,7 @@
 
     <!-- 2. Existující hry: výpis, úprava, smazání -->
     <section class="box">
-      <h2><span class="num">2</span> Existující hry <small>(nepovinné)</small></h2>
+      <h2><span class="num"></span> Existující hry <small>(nepovinné)</small></h2>
       <div class="row">
         <button type="button" id="games-refresh">Obnovit seznam</button>
       </div>
@@ -54,9 +54,18 @@
       <p id="load-status" class="status"></p>
     </section>
 
-    <!-- 3. Text stránky -->
+    <!-- Typ hry: podle něj se ukážou jen části, které k němu patří (data-types) -->
     <section class="box">
-      <h2><span class="num">3</span> Text stránky</h2>
+      <h2><span class="num"></span> Typ hry</h2>
+      <label>Typ hry
+        <select id="type"></select>
+      </label>
+      <p id="type-note" class="note"></p>
+    </section>
+
+    <!-- Text stránky (jen kniha) -->
+    <section class="box" data-types="kniha">
+      <h2><span class="num"></span> Text stránky</h2>
       <p class="note">Vyfoťte stránku knihy, text se přečte automaticky. Pak ho zkontrolujte –
          čtečka občas splete diakritiku nebo podobná písmena.</p>
       <div class="row">
@@ -75,31 +84,34 @@
       </label>
     </section>
 
-    <!-- 4. Údaje hry -->
+    <!-- Údaje hry -->
     <section class="box">
-      <h2><span class="num">4</span> Údaje hry</h2>
+      <h2><span class="num"></span> Údaje hry</h2>
       <div class="stack">
         <label>Název hry
           <input id="title" placeholder="např. Kůzlátko">
         </label>
         <p class="note">Soubor: <code id="slug-preview">games/….json</code> · hráč zadá tento název</p>
-        <label for="book">Název knihy</label>
-        <div class="row field-row">
-          <input id="book" placeholder="např. Příběhy se šťastným koncem. Nezbedné kůzlátko">
-          <label class="button">📷 Vyfotit obálku
-            <input id="cover-photo" type="file" accept="image/*" capture="environment" hidden>
+        <div class="stack" data-types="kniha">
+          <label for="book">Název knihy</label>
+          <div class="row field-row">
+            <input id="book" placeholder="např. Příběhy se šťastným koncem. Nezbedné kůzlátko">
+            <label class="button">📷 Vyfotit obálku
+              <input id="cover-photo" type="file" accept="image/*" capture="environment" hidden>
+            </label>
+          </div>
+          <p id="cover-status" class="status"></p>
+          <label>Strana
+            <input id="page" type="number" min="1" inputmode="numeric">
+          </label>
+          <label>Zpráva po vyřešení
+            <input id="solved" value="Složte zvýrazněná písmena dohromady">
           </label>
         </div>
-        <p id="cover-status" class="status"></p>
-        <label>Strana
-          <input id="page" type="number" min="1" inputmode="numeric">
-        </label>
-        <label>Zpráva po vyřešení
-          <input id="solved" value="Složte zvýrazněná písmena dohromady">
-        </label>
         <label>Motiv
           <select id="theme"></select>
         </label>
+        <p id="theme-note" class="note"></p>
         <div id="theme-preview" class="theme-preview"></div>
         <label>Vlastní obrázek místo ilustrace motivu <small>(nepovinné)</small>
           <input id="image-file" type="file" accept="image/*">
@@ -111,30 +123,39 @@
       </div>
     </section>
 
-    <!-- 5. Tajenka -->
+    <!-- Nastavení minihry (jen minihry, které nějaké nastavení mají) -->
+    <section class="box" id="sec-settings" data-types="minihra">
+      <h2><span class="num"></span> Nastavení minihry</h2>
+      <div id="settings" class="stack"></div>
+    </section>
+
+    <!-- Tajenka -->
     <section class="box">
-      <h2><span class="num">5</span> Tajenka</h2>
+      <h2><span class="num"></span> Tajenka</h2>
       <div class="stack">
         <label>Znění tajenky
           <input id="secret" placeholder="např. Hledej ve vaně">
         </label>
-        <label class="check">
+        <p class="note" data-types="minihra">Tajenka se hráči ukáže, až minihru dokončí.</p>
+        <label class="check" data-types="kniha">
           <input type="checkbox" id="prefer-words" checked>
           Když jsou všechna slova tajenky v textu, zvýraznit celá slova
         </label>
-        <button type="button" id="place-btn" class="primary">Rozmístit tajenku automaticky</button>
+        <button type="button" id="place-btn" class="primary" data-types="kniha">Rozmístit tajenku automaticky</button>
       </div>
-      <p class="note">Kliknutím na písmeno v náhledu ho označíte nebo odznačíte. Označená písmena
-         musí popořadě dávat znění tajenky.</p>
-      <div id="preview" class="preview" aria-label="Náhled textu s tajenkou"></div>
-      <p id="secret-status" class="status"></p>
+      <div class="stack" data-types="kniha">
+        <p class="note">Kliknutím na písmeno v náhledu ho označíte nebo odznačíte. Označená písmena
+           musí popořadě dávat znění tajenky.</p>
+        <div id="preview" class="preview" aria-label="Náhled textu s tajenkou"></div>
+        <p id="secret-status" class="status"></p>
+      </div>
     </section>
 
-    <!-- 6. Zkouška -->
-    <section class="box">
-      <h2><span class="num">6</span> Zkouška na fotce</h2>
+    <!-- Zkouška (jen kniha) -->
+    <section class="box" data-types="kniha">
+      <h2><span class="num"></span> Zkouška na fotce</h2>
       <p class="note">Ověří, že web tajenku na vyfocené stránce opravdu najde a zvýrazní –
-         stejně jako u hráče. Potřebuje fotku z kroku 3.</p>
+         stejně jako u hráče. Potřebuje fotku z části Text stránky.</p>
       <button type="button" id="try-btn" disabled>Vyzkoušet na nahrané fotce</button>
       <p id="try-status" class="status"></p>
       <div id="try-wrap" class="photo-wrap" hidden>
@@ -143,9 +164,9 @@
       </div>
     </section>
 
-    <!-- 7. Uložení -->
+    <!-- Uložení -->
     <section class="box">
-      <h2><span class="num">7</span> Uložit</h2>
+      <h2><span class="num"></span> Uložit</h2>
       <button type="button" id="save-btn" class="primary big">Uložit hru na GitHub</button>
       <div id="save-status" class="status"></div>
     </section>

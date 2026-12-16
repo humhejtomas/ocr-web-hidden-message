@@ -25,8 +25,8 @@
   </nav>
   <div id="text"></div>
   <script type="module">
-    import { loadGame, GameNotFoundError } from './js/game-loader.js?v=20261223';
-    import { plainText } from './js/matcher.js?v=20261223';
+    import { loadGame, GameNotFoundError } from './js/game-loader.js?v=20261224';
+    import { plainText } from './js/matcher.js?v=20261224';
 
     const name = new URLSearchParams(location.search).get('hra');
     document.getElementById('print').addEventListener('click', () => print());
@@ -35,6 +35,7 @@
       document.getElementById('name').value = name;
       try {
         const game = await loadGame(name);
+        if (game.type !== 'kniha') throw new Error('Tahle hra není kniha – není co tisknout.');
         const out = document.getElementById('text');
         // Odstavce oddělené prázdným řádkem zůstanou odstavci.
         for (const para of plainText(game.text).split(/\n\s*\n/)) {

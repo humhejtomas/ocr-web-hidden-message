@@ -1,7 +1,27 @@
 // Načítání her ze souborů games/<nazev>.json.
-import { normalizeName } from './matcher.js?v=20261223';
+import { normalizeName } from './matcher.js?v=20261224';
+import { GAME_TYPES, BOOK } from './game-types.js?v=20261224';
 
 export class GameNotFoundError extends Error {}
+
+/** Hra existuje, ale nejde spustit (chybí nebo nesedí typ, minihra není hotová). */
+export class GameTypeError extends Error {}
+
+/**
+ * Zkontroluje typ a povinná pole hry. Vyhodí GameTypeError nebo Error
+ * s hláškou pro hráče; nic nedomýšlí (hra bez "type" je chybná).
+ */
+export function validateGame(game) {
+  const type = GAME_TYPES[game.type];
+  if (!game.type) throw new GameTypeError('Soubor hry nemá vyplněný typ hry. Ať ho správce hry v administraci uloží znovu.');
+  if (!type) throw new GameTypeError(`Takový typ hry („${game.type}“) neznáme. Možná je potřeba obnovit stránku.`);
+  if (!type.ready) throw new GameTypeError(`Tahle hra (${type.name}) se teprve připravuje. Zkus to prosím později.`);
+  if (game.type === BOOK) {
+    if (typeof game.text !== 'string' || !game.text.trim()) throw new Error('Soubor hry neobsahuje text stránky.');
+  } else if (typeof game.secret !== 'string' || !game.secret.trim()) {
+    throw new Error('Soubor hry neobsahuje tajenku.');
+  }
+}
 
 /** Název hry → název souboru bez přípony: „Kůzlátko“ → „kuzlatko“. */
 export function gameSlug(name) {
@@ -11,8 +31,9 @@ export function gameSlug(name) {
 /**
  * Načte hru podle názvu, který zadal hráč.
  * Vyhodí GameNotFoundError, když hra neexistuje; jinou chybu při výpadku sítě.
+ * check: false = nekontrolovat typ (admin musí umět načíst i chybnou hru, aby ji opravil).
  */
-export async function loadGame(name) {
+export async function loadGame(name, { check = true } = {}) {
   const slug = gameSlug(name);
   if (!slug) throw new GameNotFoundError();
 
@@ -32,9 +53,8 @@ export async function loadGame(name) {
   } catch {
     throw new Error('Soubor hry je poškozený.');
   }
-  if (!game || typeof game.text !== 'string' || !game.text.trim()) {
-    throw new Error('Soubor hry neobsahuje text stránky.');
-  }
+  if (!game || typeof game !== 'object') throw new Error('Soubor hry je poškozený.');
+  if (check) validateGame(game);
   game.slug = slug;
   return game;
 }

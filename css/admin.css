@@ -171,3 +171,11 @@ label.button.busy { opacity: 0.45; pointer-events: none; }
 .qr-panel { flex: 1 0 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 6px; }
 .qr-panel img { width: 200px; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; image-rendering: pixelated; }
 .qr-panel a:not(.button) { font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* Čísla kroků se počítají jen z viditelných částí (podle typu hry se část skryje) */
+main { counter-reset: krok; }
+main > section.box:not([hidden]) { counter-increment: krok; }
+.num::before { content: counter(krok); }
+
+/* Nehotový typ hry v nabídce */
+select option:disabled { color: #9a9284; }

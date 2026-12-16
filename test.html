@@ -12,12 +12,14 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261223';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261223';
-    import { THEMES } from './js/themes.js?v=20261223';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261223';
-    import { REPO } from './js/config.js?v=20261223';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261223';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261224';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261224';
+    import { THEMES } from './js/themes.js?v=20261224';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261224';
+    import { REPO } from './js/config.js?v=20261224';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261224';
+    import { GAME_TYPES, defaultSettings, checkSettings } from './js/game-types.js?v=20261224';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261224';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -266,6 +268,38 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       eq(detectCoverTitle([]), null, 'nic:');
     });
 
+    test('typ hry: bez typu, neznámý a nehotový typ hra neotevře', () => {
+      const book = { title: 'X', type: 'kniha', secret: 'a', text: '[a]hoj' };
+      validateGame(book);   // v pořádku – nevyhodí
+      const throwsType = (g, msg) => {
+        try { validateGame(g); } catch (e) { assert(e instanceof GameTypeError, `${msg}: jiná chyba ${e.message}`); return; }
+        throw new Error(`${msg}: hra prošla`);
+      };
+      const { type, ...noType } = book;
+      throwsType(noType, 'bez typu');          // výchozí „kniha“ se nedomýšlí
+      throwsType({ ...book, type: 'neznamy' }, 'neznámý typ');
+      const notReady = Object.keys(GAME_TYPES).find(k => !GAME_TYPES[k].ready);
+      if (notReady) throwsType({ title: 'X', type: notReady, secret: 'a' }, 'nehotová minihra');
+      // kniha bez textu je chybná, ale jinou chybou než typ
+      try { validateGame({ ...book, text: '' }); throw new Error('prošla'); }
+      catch (e) { assert(!(e instanceof GameTypeError) && e.message !== 'prošla', 'kniha bez textu'); }
+    });
+
+    test('typ hry: nastavení miniher', () => {
+      eq(GAME_TYPES.kniha.ready, true);
+      eq(defaultSettings('pexeso'), { pairs: 6 });
+      eq(checkSettings('pexeso', {}).settings, { pairs: 6 }, 'chybějící hodnota → výchozí:');
+      eq(checkSettings('pexeso', { pairs: '8' }), { settings: { pairs: 8 }, errors: [] }, 'číslo z formuláře:');
+      eq(checkSettings('pexeso', { pairs: 50 }).errors.length, 1, 'mimo rozsah:');
+      eq(checkSettings('skladacka', { pieces: '9' }).settings, { pieces: 9 }, 'volba z nabídky:');
+      eq(checkSettings('skladacka', { pieces: 5 }).errors.length, 1, 'neplatná volba:');
+      eq(checkSettings('chytani', { decoys: true }).settings, { goal: 10, decoys: true });
+      for (const [id, t] of Object.entries(GAME_TYPES)) {
+        assert(t.name, `${id}: chybí název`);
+        eq(checkSettings(id, defaultSettings(id)).errors, [], `${id}: výchozí nastavení není platné:`);
+      }
+    });
+
     test('admin: motivy se řadí podle češtiny', () => {
       // „ch“ je v češtině samostatné písmeno za „h“, „č“ za „c“
       eq(['Chata', 'Hory', 'Cukr', 'Čaj'].sort((a, b) => a.localeCompare(b, 'cs')), ['Cukr', 'Čaj', 'Hory', 'Chata']);
@@ -286,14 +320,21 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
 
     for (const slug of await publishedGames()) {
       await testAsync(`hra „${slug}“: načte se a tajenka sedí`, async () => {
-        const g = await loadGame(slug);
-        assert(g.title && g.book && g.page && g.secret, 'chybí povinné pole');
-        eq(g.type, 'kniha', 'pole type:');
+        const g = await loadGame(slug);   // kontroluje i typ hry (validateGame)
+        const t = GAME_TYPES[g.type];
+        assert(t, `neznámý typ hry „${g.type}“`);
+        assert(g.title && g.secret, 'chybí povinné pole');
         assert(!g.theme || THEMES[g.theme], `neznámý motiv „${g.theme}“`);
-        eq(markedSecret(g.text), compactSecret(g.secret), 'označená písmena vs. secret:');
-        const r = matchGame(g.text, fakeOcr(g.text));
-        assert(r.ok, 'stránka nerozpoznána');
-        eq(r.missing, []);
+        if (g.type === 'kniha') {
+          assert(g.book && g.page, 'chybí kniha nebo strana');
+          eq(markedSecret(g.text), compactSecret(g.secret), 'označená písmena vs. secret:');
+          const r = matchGame(g.text, fakeOcr(g.text));
+          assert(r.ok, 'stránka nerozpoznána');
+          eq(r.missing, []);
+        } else {
+          eq(checkSettings(g.type, g.settings).errors, [], 'nastavení minihry:');
+          assert(!t.themeOk || t.themeOk(THEMES[g.theme]), 'motiv nemá grafiku pro tuto minihru');
+        }
       });
     }
 

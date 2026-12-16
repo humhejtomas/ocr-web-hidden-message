@@ -92,7 +92,7 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 | Pole | Význam |
 |---|---|
 | `title` | Název hry, jak se zobrazí hráči |
-| `type` | Typ hry, zatím vždy `"kniha"` (focení stránky a OCR). Povinné – admin ho ukládá sám |
+| `type` | Typ hry – povinné, admin ho ukládá sám. `"kniha"` = focení stránky a OCR; další typy (minihry) jsou v [js/game-types.js](js/game-types.js). Hra bez typu se neotevře |
 | `book`, `page` | Nápověda „Kde hledat“ (např. „Název knihy. Strana 12“) |
 | `secret` | Znění tajenky – označená místa v textu ho musí popořadě dávat (kontroluje [test.html](test.html)) |
 | `theme` | Vizuální motiv – klíč z [js/themes.js](js/themes.js); bez něj (nebo neznámý) detektivní vzhled |

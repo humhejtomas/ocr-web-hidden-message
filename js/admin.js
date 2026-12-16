@@ -1,19 +1,20 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261223';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261223';
-import { THEMES } from './themes.js?v=20261223';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261223';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261223';
+import { matchGame, compactSecret } from './matcher.js?v=20261224';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261224';
+import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './game-types.js?v=20261224';
+import { THEMES } from './themes.js?v=20261224';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261224';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261224';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261223';
+} from './secret.js?v=20261224';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
   listDir, deleteFile,
-} from './github.js?v=20261223';
-import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261223';
-import { REPO, SITE_URL } from './config.js?v=20261223';
+} from './github.js?v=20261224';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261224';
+import { REPO, SITE_URL } from './config.js?v=20261224';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
@@ -92,30 +93,37 @@ async function loadExisting(name) {
       if (json === null) throw new GameNotFoundError();
       g = { ...JSON.parse(json), slug };
     } else {
-      g = await loadGame(name);
+      g = await loadGame(name, { check: false });   // i chybnou hru jde načíst a opravit
     }
-    const { plain, marks } = parseMarked(g.text);
+    const { plain, marks } = parseMarked(g.text || '');
     state.plain = plain;
     state.marks = marks;
     state.loadedSlug = g.slug;
     state.image = g.image || null;
     state.newImage = null;
-    const { title, type, book, page, secret, theme, image, solved, text, slug, ...rest } = g;
+    const { title, type, book, page, secret, theme, image, solved, text, slug, settings, ...rest } = g;
     state.extra = rest;
 
+    // typ: známý se nastaví, chybějící nebo neznámý musí admin vybrat sám
+    setType(GAME_TYPES[type] ? type : '', settings);
     $('text').value = plain;
     $('title').value = title || '';
     $('book').value = book || '';
     $('page').value = page || '';
     $('secret').value = secret || '';
     $('solved').value = solved || '';
-    $('theme').value = THEMES[theme] ? theme : '';
+    // jen motiv, který zvolený typ hry nabízí
+    $('theme').value = [...$('theme').options].some(o => o.value === theme) ? theme : $('theme').options[0]?.value ?? '';
     renderImagePreview();
     renderThemePreview();
     updateSlug();
     renderPreview();
     state.dirty = false;
-    setStatus('load-status', `✓ Načtena hra „${title}“ (games/${g.slug}.json). Po úpravách ji uložte v kroku 7.`, 'ok');
+    const typeWarn = !type ? ' Hra nemá vyplněný typ – vyberte ho v části Typ hry a hru uložte.'
+      : !GAME_TYPES[type] ? ` Typ „${type}“ neznáme – vyberte správný typ a hru uložte.` : '';
+    setStatus('load-status',
+      `✓ Načtena hra „${title}“ (games/${g.slug}.json). Po úpravách ji uložte tlačítkem dole.${typeWarn}`,
+      typeWarn ? 'warn' : 'ok');
   } catch (err) {
     setStatus('load-status', err instanceof GameNotFoundError ? 'Hra s tímto názvem neexistuje.' : err.message, 'error');
   }
@@ -132,7 +140,7 @@ async function refreshGames() {
   const list = $('games-list');
   if (!getToken()) {
     list.replaceChildren();
-    setStatus('games-status', 'Seznam her se zobrazí po vložení tokenu (krok 1).', 'warn');
+    setStatus('games-status', 'Seznam her se zobrazí po vložení tokenu (část Přístup na GitHub).', 'warn');
     return;
   }
   setStatus('games-status', 'Načítám seznam her…');
@@ -320,14 +328,14 @@ function setOcrBusy(busy) {
 /** Předvyplní číslo stránky nalezené na fotce. Vrací poznámku pro hlášku. */
 function fillPageNumber(text, words) {
   const n = detectPageNumber({ text, words });
-  if (!n) return ' Číslo stránky jsem na fotce nenašel – vyplňte ho v kroku 4.';
+  if (!n) return ' Číslo stránky jsem na fotce nenašel – vyplňte ho v Údajích hry.';
   const current = $('page').value.trim();
   if (!current) {
     $('page').value = n;
     state.dirty = true;
-    return ` Číslo stránky ${n} jsem předvyplnil v kroku 4 – zkontrolujte ho.`;
+    return ` Číslo stránky ${n} jsem předvyplnil v Údajích hry – zkontrolujte ho.`;
   }
-  if (Number(current) !== n) return ` Na fotce je nejspíš strana ${n}, v kroku 4 je vyplněno ${current} – zkontrolujte to.`;
+  if (Number(current) !== n) return ` Na fotce je nejspíš strana ${n}, v Údajích hry je vyplněno ${current} – zkontrolujte to.`;
   return '';
 }
 
@@ -357,7 +365,7 @@ async function handlePhoto(file) {
       setStatus('ocr-status', 'Na fotce se nepodařilo přečíst žádný text. Zkuste ostřejší fotku.', 'error');
       return;
     }
-    if (!state.plain.trim() || confirm('Nahradit text stránky textem přečteným z fotky?\n\n(Zrušit = ponechat současný text, fotka se použije jen pro zkoušku v kroku 6.)')) {
+    if (!state.plain.trim() || confirm('Nahradit text stránky textem přečteným z fotky?\n\n(Zrušit = ponechat současný text, fotka se použije jen pro Zkoušku na fotce.)')) {
       setPlain(cleaned, { keepMarks: false });
       setStatus('ocr-status', `✓ Text přečten (${words.length} slov). Zkontrolujte ho a opravte chyby.` + fillPageNumber(text, words), 'ok');
     } else {
@@ -450,12 +458,112 @@ function updateSlug() {
 }
 $('title').addEventListener('input', updateSlug);
 
+// ---------- Typ hry ----------
+
+const currentType = () => $('type').value;
+const isBook = () => currentType() === BOOK;
+
+function fillTypes() {
+  const sel = $('type');
+  sel.replaceChildren(new Option('— vyberte typ hry —', ''));
+  for (const [id, t] of Object.entries(GAME_TYPES)) {
+    const o = new Option(t.ready ? t.name : `${t.name} (připravujeme)`, id);
+    o.disabled = !t.ready;
+    sel.add(o);
+  }
+}
+
+/** Nastaví typ hry a ukáže jen části formuláře, které k němu patří. */
+function setType(type, settings) {
+  $('type').value = type;
+  applyType(settings);
+}
+
+function applyType(settings) {
+  const type = currentType();
+  const t = GAME_TYPES[type];
+  // data-types="kniha" / "minihra" / "pexeso skladacka"…; bez zvoleného typu jen společné části
+  for (const el of document.querySelectorAll('[data-types]')) {
+    const want = el.dataset.types.split(/\s+/);
+    el.hidden = !type || !(want.includes(type) || (want.includes('minihra') && type !== BOOK));
+  }
+  renderSettings(type, settings);
+  $('sec-settings').hidden = !t || type === BOOK || !t.settings.length;
+  fillThemes();
+  $('type-note').textContent = !type ? 'Nejdřív vyberte, o jakou hru jde – podle toho se ukáže zbytek formuláře.'
+    : t && !t.ready ? 'Tahle minihra se teprve připravuje – zatím ji nejde uložit.' : '';
+  validateSecret();
+}
+$('type').addEventListener('change', () => { state.dirty = true; applyType(readSettings()); });
+
+/** Formulář nastavení minihry podle popisu typu (js/game-types.js). */
+function renderSettings(type, values) {
+  const box = $('settings');
+  box.replaceChildren();
+  const t = GAME_TYPES[type];
+  if (!t || type === BOOK) return;
+  const v = { ...defaultSettings(type), ...(values || {}) };
+  for (const s of t.settings) {
+    const id = `set-${s.key}`;
+    let input;
+    if (s.kind === 'select') {
+      input = document.createElement('select');
+      for (const [val, text] of s.options) input.add(new Option(text, String(val)));
+      input.value = String(v[s.key]);
+    } else {
+      input = document.createElement('input');
+      if (s.kind === 'checkbox') {
+        input.type = 'checkbox';
+        input.checked = !!v[s.key];
+      } else {
+        input.type = 'number';
+        input.min = s.min;
+        input.max = s.max;
+        input.inputMode = 'numeric';
+        input.value = v[s.key];
+      }
+    }
+    input.id = id;
+    input.dataset.key = s.key;
+    const label = document.createElement('label');
+    if (s.kind === 'checkbox') {
+      label.className = 'check';
+      label.append(input, ` ${s.label}`);
+    } else {
+      label.append(s.label, input);
+    }
+    box.appendChild(label);
+  }
+}
+
+/** Hodnoty z formuláře nastavení (ještě nezkontrolované). */
+function readSettings() {
+  const out = {};
+  for (const el of $('settings').querySelectorAll('[data-key]')) {
+    out[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
+  }
+  return out;
+}
+
+// ---------- Motivy ----------
+
+/** Motivy, které zvolený typ hry umí použít (např. spojování teček jen se sadou teček). */
 function fillThemes() {
   const sel = $('theme');
-  sel.replaceChildren(new Option('Detektivní (výchozí)', ''));
+  const keep = sel.value;
+  const ok = GAME_TYPES[currentType()]?.themeOk;
+  sel.replaceChildren();
+  if (!ok) sel.add(new Option('Detektivní (výchozí)', ''));
   // abecedně podle českého řazení (Č za C, Ř za R…), výchozí motiv zůstává první
-  const sorted = Object.entries(THEMES).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'cs'));
+  const sorted = Object.entries(THEMES)
+    .filter(([, t]) => !ok || ok(t))
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, 'cs'));
   for (const [id, t] of sorted) sel.add(new Option(t.name, id));
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : (sel.options[0]?.value ?? '');
+  $('theme-note').textContent = ok
+    ? (sorted.length ? 'Nabízím jen motivy, které mají grafiku pro tuto minihru.' : 'Pro tuto minihru zatím žádný motiv nemá potřebnou grafiku.')
+    : '';
+  renderThemePreview();
 }
 
 function renderThemePreview() {
@@ -543,6 +651,7 @@ $('preview').addEventListener('click', e => {
 
 /** Kontrola, že označená písmena dávají tajenku. Vrací true, když sedí. */
 function validateSecret() {
+  if (!isBook()) { setStatus('secret-status', ''); return false; }   // jen kniha má tajenku v textu
   const want = compactSecret($('secret').value);
   const got = marksToSecret(state.plain, state.marks);
   if (!want && !got) { setStatus('secret-status', ''); return false; }
@@ -562,7 +671,7 @@ $('place-btn').addEventListener('click', () => {
   flushText();
   const secret = $('secret').value;
   if (!compactSecret(secret)) { setStatus('secret-status', 'Nejdřív vyplňte znění tajenky.', 'warn'); return; }
-  if (!state.plain.trim()) { setStatus('secret-status', 'Nejdřív vložte text stránky (krok 3).', 'warn'); return; }
+  if (!state.plain.trim()) { setStatus('secret-status', 'Nejdřív vložte text stránky (část Text stránky).', 'warn'); return; }
   if (state.marks.size && !confirm('Nahradit současné označení novým rozmístěním?')) return;
   const res = placeSecret(state.plain, secret, { preferWords: $('prefer-words').checked });
   if (!res) {
@@ -583,7 +692,7 @@ $('try-btn').addEventListener('click', () => {
   if (!state.ocrWords) return;
   flushText();
   const text = buildMarked(state.plain, state.marks);
-  if (!state.marks.size) { setStatus('try-status', 'Nejdřív označte tajenku (krok 5).', 'warn'); return; }
+  if (!state.marks.size) { setStatus('try-status', 'Nejdřív označte tajenku (část Tajenka).', 'warn'); return; }
   const r = matchGame(text, state.ocrWords, state.extra.minCoverage ? { minCoverage: state.extra.minCoverage } : {});
   const photo = $('photo-canvas');
   const marker = $('marker-canvas');
@@ -609,29 +718,45 @@ $('try-btn').addEventListener('click', () => {
 
 function collectGame() {
   const errors = [];
+  const type = currentType();
+  const t = GAME_TYPES[type];
   const title = $('title').value.trim();
   const slug = gameSlug(title);
-  const book = $('book').value.trim();
-  const page = Number($('page').value);
   const secret = $('secret').value.trim();
   const theme = $('theme').value;
-  if (!getToken()) errors.push('Chybí GitHub token (krok 1).');
+  const image = state.newImage ? `games/${slug}.jpg` : state.image;
+  if (!getToken()) errors.push('Chybí GitHub token (část Přístup na GitHub).');
+  if (!t) errors.push('Vyberte typ hry.');
+  else if (!t.ready) errors.push(`${t.name} se teprve připravuje – takovou hru zatím nejde uložit.`);
   if (!title || !slug) errors.push('Vyplňte název hry.');
+  if (!secret) errors.push('Vyplňte znění tajenky.');
+  if (t?.themeOk && !t.themeOk(THEMES[theme])) errors.push('Vyberte motiv, který má grafiku pro tuto minihru.');
+
+  if (type !== BOOK) {
+    // minihra: jen název, tajenka, motiv, případně obrázek a nastavení
+    const { settings, errors: settingErrors } = checkSettings(type, readSettings());
+    errors.push(...settingErrors);
+    const { minCoverage, ...extra } = state.extra;   // pole knihy se do minihry nepřenášejí
+    const game = { title, type, secret, theme: theme || null, image, ...extra, settings };
+    return { game, slug, errors };
+  }
+
+  const book = $('book').value.trim();
+  const page = Number($('page').value);
   if (!book) errors.push('Vyplňte název knihy.');
   if (!Number.isInteger(page) || page < 1) errors.push('Vyplňte číslo strany.');
   if (!state.plain.trim()) errors.push('Chybí text stránky.');
-  if (!secret) errors.push('Vyplňte znění tajenky.');
-  else if (marksToSecret(state.plain, state.marks) !== compactSecret(secret)) {
-    errors.push('Označená písmena nedávají tajenku (krok 5).');
+  if (secret && marksToSecret(state.plain, state.marks) !== compactSecret(secret)) {
+    errors.push('Označená písmena nedávají tajenku (část Tajenka).');
   }
   const game = {
     title,
-    type: 'kniha',   // typ hry se ukládá vždy (výchozí typ se nedomýšlí)
+    type,   // typ hry se ukládá vždy (výchozí typ se nedomýšlí)
     book,
     page,
     secret,
     theme: theme || null,
-    image: state.newImage ? `games/${slug}.jpg` : state.image,
+    image,
     solved: $('solved').value.trim() || undefined,
     ...state.extra,
     text: buildMarked(state.plain.trim(), remapMarks(state.plain, state.plain.trim(), state.marks)),
@@ -716,7 +841,8 @@ window.addEventListener('beforeunload', e => {
 
 // ---------- Start ----------
 
-fillThemes();
+fillTypes();
+setType(BOOK);   // nová hra: nejčastější typ, admin ho může změnit
 renderThemePreview();
 updateSlug();
 renderPreview();
