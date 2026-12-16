@@ -1,0 +1,10 @@
+{
+  "title": "Skladacka",
+  "type": "skladacka",
+  "secret": "Test tajenka",
+  "theme": "zimni-sporty",
+  "image": null,
+  "settings": {
+    "pieces": 9
+  }
+}
