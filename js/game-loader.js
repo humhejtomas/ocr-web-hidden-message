@@ -1,5 +1,5 @@
 // Načítání her ze souborů games/<nazev>.json.
-import { normalizeName } from './matcher.js?v=20261221';
+import { normalizeName } from './matcher.js?v=20261222';
 
 export class GameNotFoundError extends Error {}
 

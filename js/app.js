@@ -1,11 +1,11 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261221';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261221';
-import { applyTheme } from './themes.js?v=20261221';
-import { pauseParticles } from './particles.js?v=20261221';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261221';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261221';
+import { matchGame } from './matcher.js?v=20261222';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261222';
+import { applyTheme } from './themes.js?v=20261222';
+import { pauseParticles } from './particles.js?v=20261222';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261222';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261222';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
@@ -159,9 +159,13 @@ async function selectGame(name) {
   const hint = gameHint(g);
   $('game-hint-text').textContent = hint;
   $('game-hint').hidden = !hint;
+  // Název hry do adresy: po obnovení stránky (nebo když telefon prohlížeč
+  // zavře) se předvyplní na úvodní stránce. Celý název, ne slug – hráč ho tak
+  // uvidí v políčku hezky, s diakritikou.
   const url = new URL(location.href);
-  url.searchParams.set('hra', g.slug);
+  url.searchParams.set('hra', g.title || g.slug);
   history.replaceState(null, '', url);
+  $('start-note').textContent = '';
   show('capture');
   return true;
   // Čtečka textu se záměrně NEnačítá předem: zabírá hodně paměti a telefon by
@@ -283,17 +287,21 @@ document.querySelectorAll('[data-action="change-game"]').forEach(b =>
     show('start');
   }));
 
-// Přímý odkaz na hru, např. z QR kódu: ?hra=vanoce
-if (params.get('hra')) {
-  $('game-name').value = params.get('hra');
-  show('start');   // dokud se hra načítá
-  selectGame(params.get('hra')).then(ok => {
-    if (ok && cameraWasKilled) {
-      $('lang-status').textContent =
-        'Telefon během focení zavřel prohlížeč a fotka se ztratila. Zkuste to znovu, ' +
-        'případně stránku nejdřív vyfoťte běžným fotoaparátem a pak ji vyberte z galerie.';
-    }
-  });
-} else {
-  show('start');
+/**
+ * Název hry z odkazu (např. z QR kódu): ?hra=Vánoce nebo ?hra=K%C5%AFzl%C3%A1tko.
+ * URLSearchParams sám dekóduje %-kódování i „+“ jako mezeru (vadné kódování
+ * nahradí znakem �, nespadne). Hodnota jde do políčka jen jako text.
+ */
+function nameFromUrl() {
+  const raw = params.get('hra') || '';
+  return raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 }
+
+// Odkaz název jen předvyplní – hráč zůstává na úvodní stránce a hru otevře sám.
+$('game-name').value = nameFromUrl();
+if (cameraWasKilled) {
+  $('start-note').textContent =
+    'Telefon během focení zavřel prohlížeč a fotka se ztratila. Otevři případ znovu a zkus to ještě jednou, ' +
+    'případně stránku nejdřív vyfoť běžným fotoaparátem a pak ji vyber z galerie.';
+}
+show('start');

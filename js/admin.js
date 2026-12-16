@@ -1,19 +1,19 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261221';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261221';
-import { THEMES } from './themes.js?v=20261221';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261221';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261221';
+import { matchGame, compactSecret } from './matcher.js?v=20261222';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261222';
+import { THEMES } from './themes.js?v=20261222';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261222';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261222';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261221';
+} from './secret.js?v=20261222';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
   listDir, deleteFile,
-} from './github.js?v=20261221';
-import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261221';
-import { REPO, SITE_URL } from './config.js?v=20261221';
+} from './github.js?v=20261222';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261222';
+import { REPO, SITE_URL } from './config.js?v=20261222';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
@@ -184,15 +184,87 @@ function gameItem(g, all) {
     $('load-name').value = g.slug;
     loadExisting(g.slug);
   });
+  const qr = document.createElement('button');
+  qr.type = 'button';
+  qr.textContent = 'QR kód';
+  qr.disabled = !!g.broken;
+  let qrBox = null;
+  qr.addEventListener('click', () => {
+    if (qrBox) { qrBox.remove(); qrBox = null; return; }   // druhé kliknutí panel zavře
+    try {
+      qrBox = qrPanel(g);
+      li.appendChild(qrBox);
+    } catch (err) {
+      console.error(err);
+      setStatus('games-status', `QR kód se nepodařilo vytvořit: ${err.message}`, 'error');
+    }
+  });
   const del = document.createElement('button');
   del.type = 'button';
   del.className = 'danger';
   del.textContent = 'Smazat';
   del.addEventListener('click', () => deleteGame(g, all, [edit, del]));
-  actions.append(edit, del);
+  actions.append(edit, qr, del);
 
   li.append(info, actions);
   return li;
+}
+
+/** Odkaz na hru. Celý název (s diakritikou), aby se hráči v políčku ukázal hezky. */
+function gameLink(title) {
+  return `${SITE_URL}?hra=${encodeURIComponent(title)}`;
+}
+
+/** Plátno s QR kódem odkazu a názvem hry pod ním (pro tisk). */
+function qrCanvas(text, caption) {
+  const qr = window.qrcode(0, 'M');   // 0 = velikost podle délky odkazu, M = střední oprava chyb
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cell = 10;
+  const quiet = 4;                     // bílý okraj, bez něj se kód hůř načítá
+  const size = (n + quiet * 2) * cell;
+  const captionH = 70;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size + captionH;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#000';
+  for (let r = 0; r < n; r++)
+    for (let col = 0; col < n; col++)
+      if (qr.isDark(r, col)) g.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
+  // název hry pod kódem, zmenšený, aby se vešel
+  let font = 34;
+  do { g.font = `bold ${font}px system-ui, "Segoe UI", sans-serif`; font -= 2; }
+  while (g.measureText(caption).width > size - 40 && font > 12);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(caption, size / 2, size + captionH / 2 - 14);
+  return c;
+}
+
+function qrPanel(g) {
+  if (typeof window.qrcode !== 'function') throw new Error('knihovna pro QR kódy se nenačetla');
+  const link = gameLink(g.title);
+  const canvas = qrCanvas(link, g.title);
+  const box = document.createElement('div');
+  box.className = 'qr-panel';
+  const img = document.createElement('img');
+  img.src = canvas.toDataURL('image/png');
+  img.alt = `QR kód hry ${g.title}`;
+  const url = linkTo(link, link);
+  const dl = document.createElement('a');
+  dl.className = 'button';
+  dl.href = img.src;
+  dl.download = `qr-${g.slug}.png`;
+  dl.textContent = '⬇ Stáhnout QR kód';
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = 'Po načtení kódu se hráči předvyplní název hry, otevře si ji sám.';
+  box.append(img, url, dl, note);
+  return box;
 }
 
 async function deleteGame(g, all, buttons) {
@@ -605,7 +677,7 @@ async function save() {
     refreshGames();
     if (state.newImage) { state.image = game.image; URL.revokeObjectURL(state.newImage.url); state.newImage = null; }
 
-    const link = `${SITE_URL}?hra=${encodeURIComponent(slug)}`;
+    const link = gameLink(game.title);
     out.className = 'status ok';
     out.replaceChildren(
       `✓ Hra „${game.title}“ je uložená (${path}). `,

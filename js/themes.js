@@ -12,9 +12,9 @@
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261221';
+import { startParticles } from './particles.js?v=20261222';
 
-const ASSET_VERSION = '20261221';
+const ASSET_VERSION = '20261222';
 
 export const THEMES = {
   vanoce: {

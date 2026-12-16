@@ -166,3 +166,8 @@ label.button.busy { opacity: 0.45; pointer-events: none; }
 .games-list .info span { color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
 .games-list .actions { display: flex; gap: 8px; }
 .games-list button { padding: 6px 12px; }
+
+/* QR kód hry ve výpisu */
+.qr-panel { flex: 1 0 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 6px; }
+.qr-panel img { width: 200px; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; image-rendering: pixelated; }
+.qr-panel a:not(.button) { font-size: 0.85rem; overflow-wrap: anywhere; }

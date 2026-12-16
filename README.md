@@ -100,7 +100,8 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 | `text` | Text stránky; tajenku označte hranatými závorkami, odstavce oddělte `\n\n` |
 
 Hráč pak zadá „Moje hra“ (na velikosti písmen a diakritice nezáleží).
-Přímý odkaz, třeba do QR kódu: `https://…/?hra=moje-hra`.
+Odkaz, třeba do QR kódu: `https://…/?hra=Moje%20hra` – název se hráči jen předvyplní,
+hru si otevře sám. QR kód ke stažení nabízí admin u každé hry (tlačítko *QR kód*).
 Hru jde vytvořit i ručně (soubor nahrát do `games/`); [test.html](test.html)
 zkontroluje, že označená místa dávají `secret`.
 
