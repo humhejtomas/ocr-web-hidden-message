@@ -78,6 +78,7 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 ```json
 {
   "title": "Moje hra",
+  "type": "kniha",
   "book": "Název knihy",
   "page": 12,
   "secret": "Hledej ve skříni",
@@ -91,6 +92,7 @@ malá písmena, bez diakritiky, mezery → pomlčky („Moje hra“ → `games/m
 | Pole | Význam |
 |---|---|
 | `title` | Název hry, jak se zobrazí hráči |
+| `type` | Typ hry, zatím vždy `"kniha"` (focení stránky a OCR). Povinné – admin ho ukládá sám |
 | `book`, `page` | Nápověda „Kde hledat“ (např. „Název knihy. Strana 12“) |
 | `secret` | Znění tajenky – označená místa v textu ho musí popořadě dávat (kontroluje [test.html](test.html)) |
 | `theme` | Vizuální motiv – klíč z [js/themes.js](js/themes.js); bez něj (nebo neznámý) detektivní vzhled |

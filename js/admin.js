@@ -1,19 +1,19 @@
 // Admin stránka: vytvoření a úprava her, uložení na GitHub.
 
-import { matchGame, compactSecret } from './matcher.js?v=20261222';
-import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261222';
-import { THEMES } from './themes.js?v=20261222';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261222';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261222';
+import { matchGame, compactSecret } from './matcher.js?v=20261223';
+import { loadGame, gameSlug, GameNotFoundError } from './game-loader.js?v=20261223';
+import { THEMES } from './themes.js?v=20261223';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261223';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261223';
 import {
   parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText, isMarkable,
-} from './secret.js?v=20261222';
+} from './secret.js?v=20261223';
 import {
   getToken, setToken, clearToken, checkAccess, getFileSha, getFileText, putFile, textToBase64, bytesToBase64,
   listDir, deleteFile,
-} from './github.js?v=20261222';
-import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261222';
-import { REPO, SITE_URL } from './config.js?v=20261222';
+} from './github.js?v=20261223';
+import { detectPageNumber, detectCoverTitle } from './ocr-detect.js?v=20261223';
+import { REPO, SITE_URL } from './config.js?v=20261223';
 
 const $ = id => document.getElementById(id);
 const IMAGE_MAX_SIDE = 1000;     // vlastní obrázek ke hře se zmenší
@@ -100,7 +100,7 @@ async function loadExisting(name) {
     state.loadedSlug = g.slug;
     state.image = g.image || null;
     state.newImage = null;
-    const { title, book, page, secret, theme, image, solved, text, slug, ...rest } = g;
+    const { title, type, book, page, secret, theme, image, solved, text, slug, ...rest } = g;
     state.extra = rest;
 
     $('text').value = plain;
@@ -626,6 +626,7 @@ function collectGame() {
   }
   const game = {
     title,
+    type: 'kniha',   // typ hry se ukládá vždy (výchozí typ se nedomýšlí)
     book,
     page,
     secret,
