@@ -1,0 +1,11 @@
+{
+  "title": "Síťka",
+  "type": "chytani",
+  "secret": "Pod rohožkou leží klíč",
+  "theme": "leto",
+  "image": null,
+  "settings": {
+    "goal": 12,
+    "decoys": true
+  }
+}
