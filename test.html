@@ -12,16 +12,16 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261229';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261229';
-    import { THEMES } from './js/themes.js?v=20261229';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261229';
-    import { REPO } from './js/config.js?v=20261229';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261229';
-    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261229';
-    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261229';
-    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261229';
-    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261229';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261230';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261230';
+    import { THEMES } from './js/themes.js?v=20261230';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261230';
+    import { REPO } from './js/config.js?v=20261230';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261230';
+    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261230';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261230';
+    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261230';
+    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261230';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -437,6 +437,38 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
         eq(box.querySelectorAll('.placed').length, 4, 'přichycené dílky:');
         await new Promise(res => setTimeout(res, 2300));
         eq(done, 1, 'dokončení zavoláno:');
+      } finally {
+        game.stop();
+        box.remove();
+      }
+    });
+
+    await testAsync('chytání: jiné obrázky se nepočítají, po cíli se zavolá dokončení', async () => {
+      const mod = await loadMinigame('chytani');
+      eq([mod.nextIsGood(false, 0, 0), mod.nextIsGood(true, 0, 0.1), mod.nextIsGood(true, 0, 0.9), mod.nextIsGood(true, 2, 0.1)],
+        [true, false, true, true], 'správný obrázek:');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:0;top:0;width:320px;opacity:0;';
+      document.body.appendChild(box);
+      let done = 0;
+      const game = mod.start(box, { goal: 5, decoys: true }, THEMES.vesmir, () => done++);
+      try {
+        const tap = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+        let decoyTapped = false;
+        for (let i = 0; i < 300 && !done; i++) {
+          await new Promise(res => setTimeout(res, 100));
+          for (const el of box.querySelectorAll('.catch-item:not(.caught)')) {
+            const before = box.querySelector('.catch-count').textContent;
+            tap(el);
+            if (el.dataset.good === '0') {
+              eq(box.querySelector('.catch-count').textContent, before, 'jiný obrázek se započítal:');
+              decoyTapped = true;
+            }
+          }
+        }
+        eq(box.querySelector('.catch-count').textContent, '5 / 5', 'chyceno:');
+        eq(done, 1, 'dokončení zavoláno:');
+        assert(decoyTapped, 'nespadl žádný jiný obrázek');
       } finally {
         game.stop();
         box.remove();

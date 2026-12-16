@@ -47,10 +47,11 @@ export const GAME_TYPES = {
   },
   chytani: {
     name: 'Chytání',
-    ready: false,
+    ready: true,
     settings: [
-      { key: 'goal', label: 'Kolik předmětů chytit', kind: 'number', default: 10, min: 5, max: 20 },
-      { key: 'decoys', label: 'Padají i předměty, které se nemají chytat', kind: 'checkbox', default: false },
+      { key: 'goal', label: 'Kolik obrázků chytit', kind: 'select', default: 10,
+        options: [[5, '5 obrázků (krátká hra)'], [8, '8 obrázků'], [10, '10 obrázků'], [12, '12 obrázků'], [15, '15 obrázků'], [20, '20 obrázků (dlouhá hra)']] },
+      { key: 'decoys', label: 'Padají i jiné obrázky, které se nechytají', kind: 'checkbox', default: false },
     ],
   },
   tecky: {

@@ -14,9 +14,10 @@
 // Modul se načte až při spuštění hry, hráč knihy ho nestahuje.
 
 const MODULES = {
-  'stiraci-los': () => import('./stiraci-los.js?v=20261229'),
-  pexeso: () => import('./pexeso.js?v=20261229'),
-  skladacka: () => import('./skladacka.js?v=20261229'),
+  'stiraci-los': () => import('./stiraci-los.js?v=20261230'),
+  pexeso: () => import('./pexeso.js?v=20261230'),
+  skladacka: () => import('./skladacka.js?v=20261230'),
+  chytani: () => import('./chytani.js?v=20261230'),
 };
 
 /** Má typ hry hotový modul? */

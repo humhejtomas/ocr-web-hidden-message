@@ -127,11 +127,12 @@ Soubor obsahuje `title`, `type`, `secret`, `theme`, `image` a `settings`:
 | `stiraci-los` – tajenku překrývá vrstva, hráč ji setře prstem | `cover`: `motiv` (barvy motivu), `zlato`, `jinovatka` (ojíněné okno); `revealAt`: po kolika % setřené plochy se zbytek odkryje (30–90, výchozí 60) |
 | `pexeso` – hledání dvojic obrázků, nedá se prohrát | `pairs`: počet dvojic (3–10, výchozí 6) |
 | `skladacka` – rozstříhaný obrázek, dílky se přetahují a blízko svého místa samy přichytí | `pieces`: počet dílků `4` (2 × 2), `6` (3 × 2) nebo `9` (3 × 3), výchozí 6 |
+| `chytani` – shora pomalu padají obrázky, hráč na ně ťuká; co spadne, nahradí nové | `goal`: kolik chytit (`5`, `8`, `10`, `12`, `15`, `20`, výchozí 10); `decoys`: `true` = padají i jiné obrázky, které se nepočítají (nic neberou) |
 
 Skládačka použije vlastní obrázek hry (`image`), jinak ilustraci motivu;
 hra bez motivu dostane náhradní obrázek složený z ikon.
 
-Obrázky pro pexeso jsou v [js/minigames/icons.js](js/minigames/icons.js) – sady
+Obrázky pro pexeso a chytání jsou v [js/minigames/icons.js](js/minigames/icons.js) – sady
 *základní, vánoce, příroda, moře, vesmír, sport, jídlo*, každá po 10 obrázcích.
 Motiv si sadu vybere vlastností `icons` v [js/themes.js](js/themes.js)
 (neznámá sada = základní).

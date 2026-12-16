@@ -630,6 +630,93 @@ body[data-art-motion="wobble"] .theme-art svg {
   .puzzle.done .puzzle-piece { animation: none; }
 }
 
+/* Chytání */
+.catch-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.catch-target-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ok);
+}
+.catch-target-icon svg { width: 40px; height: 40px; }
+.catch-area {
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--secondary-bg, rgba(255, 255, 255, 0.35)), transparent);
+  box-shadow: inset 0 0 0 2px var(--card-edge);
+}
+#minigame .catch-item {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+.catch-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.catch-icon svg { width: 78%; height: 78%; }
+.catch-item.caught .catch-icon { animation: caught 0.35s ease-out forwards; }
+.catch-item.nope .catch-icon { animation: nope 0.4s ease-in-out; }
+.catch-item.out .catch-icon { opacity: 0; transition: opacity 0.4s; }
+@keyframes caught {
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes nope {
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+.catch-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.catch-bar {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--card-edge);
+  overflow: hidden;
+}
+.catch-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 7px;
+  background: var(--ok);
+  transition: width 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* obrázky nepadají – jen se v klidu objeví a zmizí */
+  .catch-item .catch-icon { opacity: 0; transition: opacity 0.4s; }
+  .catch-item.in .catch-icon { opacity: 1; }
+  .catch-item.in.out .catch-icon,
+  .catch-item.caught .catch-icon { opacity: 0; animation: none; }
+  .catch-item.nope .catch-icon { animation: none; outline: 3px solid var(--muted); }
+  .catch-bar span { transition: none; }
+}
+
 /* Tajenka s oslavou */
 .secret-screen { position: relative; text-align: center; }
 .confetti {
