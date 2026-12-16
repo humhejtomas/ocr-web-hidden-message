@@ -1,0 +1,10 @@
+{
+  "title": "Pexo",
+  "type": "pexeso",
+  "secret": "Na stropě se houpeme",
+  "theme": "les",
+  "image": null,
+  "settings": {
+    "pairs": 6
+  }
+}
