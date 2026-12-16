@@ -1,8 +1,8 @@
 // Pexeso: najdi dvojice stejných obrázků. Nedá se prohrát, tahy se nepočítají.
 // Obrázky jsou ze sady motivu (js/minigames/icons.js), počet dvojic v settings.pairs.
 
-import { pickIcons, iconSvg, shuffle } from './icons.js?v=20261231';
-import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261231';
+import { pickIcons, iconSvg, shuffle } from './icons.js?v=20261232';
+import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261232';
 
 export const hint = 'Najdi dvojice stejných obrázků';
 

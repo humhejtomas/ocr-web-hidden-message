@@ -12,16 +12,17 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261231';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261231';
-    import { THEMES } from './js/themes.js?v=20261231';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261231';
-    import { REPO } from './js/config.js?v=20261231';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261231';
-    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261231';
-    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261231';
-    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261231';
-    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261231';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261232';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261232';
+    import { THEMES } from './js/themes.js?v=20261232';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261232';
+    import { REPO } from './js/config.js?v=20261232';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261232';
+    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261232';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261232';
+    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261232';
+    import { DOT_PICTURES, themePictures } from './js/minigames/dots.js?v=20261232';
+    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261232';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -322,6 +323,31 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
       eq(new Set(picked.map(i => i[0])).size, 10, 'vybrané obrázky se opakují:');
     });
 
+    test('spojování teček: obrázky jsou úplné a motivy je mají', () => {
+      for (const [id, pic] of Object.entries(DOT_PICTURES)) {
+        assert(pic.name && pic.color, `${id}: chybí název nebo barva`);
+        assert(pic.points.length >= 6 && pic.points.length <= 20, `${id}: ${pic.points.length} teček (má být 6–20)`);
+        for (const [x, y] of pic.points) assert(x >= 0 && x <= 100 && y >= 0 && y <= 100, `${id}: tečka mimo plochu ${x},${y}`);
+        // sousední tečky ne moc blízko, ať je dítě rozliší
+        pic.points.forEach((p, i) => {
+          const q = pic.points[(i + 1) % pic.points.length];
+          assert(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 6, `${id}: tečky ${i + 1} a ${i + 2} jsou moc blízko`);
+        });
+        const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${pic.decor}</svg>`, 'image/svg+xml');
+        assert(!doc.querySelector('parsererror'), `${id}: vadné ozdoby`);
+        assert(!/\sid=/.test(pic.decor), `${id}: id by se na stránce opakovalo`);
+      }
+      let withDots = 0;
+      for (const [id, t] of Object.entries(THEMES)) {
+        if (!t.dots) continue;
+        withDots++;
+        eq(themePictures(t).length, t.dots.length, `motiv ${id}: neznámý obrázek v dots:`);
+        assert(GAME_TYPES.tecky.themeOk(t), `motiv ${id}: admin ho nenabídne`);
+      }
+      assert(withDots >= 3, 'spojování teček má jen málo motivů');
+      assert(!GAME_TYPES.tecky.themeOk(THEMES.sport) && !GAME_TYPES.tecky.themeOk(null), 'motiv bez teček se nabízí');
+    });
+
     test('admin: motivy se řadí podle češtiny', () => {
       // „ch“ je v češtině samostatné písmeno za „h“, „č“ za „c“
       eq(['Chata', 'Hory', 'Cukr', 'Čaj'].sort((a, b) => a.localeCompare(b, 'cs')), ['Cukr', 'Čaj', 'Hory', 'Chata']);
@@ -474,6 +500,44 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
         box.remove();
       }
     });
+
+    for (const how of ['ťukání', 'tažení']) {
+      await testAsync(`spojování teček (${how}): spojí se popořadě a zavolá se dokončení`, async () => {
+        const mod = await loadMinigame('tecky');
+        const box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:0;top:0;width:320px;opacity:0;';
+        document.body.appendChild(box);
+        let done = 0;
+        const game = mod.start(box, {}, { ...THEMES.vanoce, dots: ['stromecek'] }, () => done++);
+        try {
+          const root = box.querySelector('svg');
+          const r = root.getBoundingClientRect();
+          const at = ([x, y]) => [r.left + ((x + 4) / 108) * r.width, r.top + ((y + 4) / 108) * r.height];
+          const fire = (type, [x, y]) => root.dispatchEvent(new PointerEvent(type, {
+            pointerId: 9, bubbles: true, cancelable: true, clientX: x, clientY: y }));
+          const pts = DOT_PICTURES.stromecek.points;
+          // nejdřív ťuknutí na trojku – nic se nespojí
+          fire('pointerdown', at(pts[2])); fire('pointerup', at(pts[2]));
+          eq(box.querySelectorAll('.dot.done').length, 0, 'špatná tečka:');
+          if (how === 'ťukání') {
+            for (const p of pts) { fire('pointerdown', at(p)); fire('pointerup', at(p)); }
+          } else {
+            fire('pointerdown', at(pts[0]));
+            for (let i = 1; i < pts.length; i++) {
+              const [a, b] = [pts[i - 1], pts[i]];
+              for (let k = 1; k <= 4; k++) fire('pointermove', at([a[0] + ((b[0] - a[0]) * k) / 4, a[1] + ((b[1] - a[1]) * k) / 4]));
+            }
+            fire('pointerup', at(pts[pts.length - 1]));
+          }
+          eq(box.querySelectorAll('.dot.done').length, pts.length, 'spojené tečky:');
+          await new Promise(res => setTimeout(res, 2600));
+          eq(done, 1, 'dokončení zavoláno:');
+        } finally {
+          game.stop();
+          box.remove();
+        }
+      });
+    }
 
     await testAsync('neexistující hra hlásí „nenalezeno“', async () => {
       try { await loadGame('tahle-hra-neexistuje'); throw new Error('načetla se'); }

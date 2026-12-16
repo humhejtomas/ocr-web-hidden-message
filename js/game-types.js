@@ -56,7 +56,7 @@ export const GAME_TYPES = {
   },
   tecky: {
     name: 'Spojování teček',
-    ready: false,
+    ready: true,
     settings: [],
     themeOk: theme => !!(theme && theme.dots && theme.dots.length),
   },

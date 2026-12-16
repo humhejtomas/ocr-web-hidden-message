@@ -10,12 +10,13 @@
 //   vars:       barvy a písma – CSS proměnné (--název), viz začátek css/style.css
 //   particles:  padající částice, viz js/particles.js (null = žádné)
 //   icons:      sada obrázků pro pexeso a chytání, viz js/minigames/icons.js
+//   dots:       (nepovinné) obrázky pro spojování teček, viz js/minigames/dots.js
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261231';
+import { startParticles } from './particles.js?v=20261232';
 
-export const ASSET_VERSION = '20261231';
+export const ASSET_VERSION = '20261232';
 
 export const THEMES = {
   vanoce: {
@@ -41,6 +42,7 @@ export const THEMES = {
       'scan-line': 'rgba(47, 107, 79, 0.25)',
     },
     icons: 'vanoce',
+    dots: ['stromecek', 'hvezda', 'domecek'],
     particles: { type: 'snow', count: 40 },
   },
 
@@ -68,6 +70,7 @@ export const THEMES = {
       'scan-line': 'rgba(25, 113, 194, 0.25)',
     },
     icons: 'zakladni',
+    dots: ['hvezda', 'srdce', 'rybka'],
     particles: null,
   },
 
@@ -99,6 +102,7 @@ export const THEMES = {
       'card-shadow': 'rgba(47, 74, 42, 0.25)',
     },
     icons: 'priroda',
+    dots: ['kuzlatko', 'rybka'],
     particles: null,
   },
 
@@ -127,6 +131,7 @@ export const THEMES = {
       'clue-border': '#a9c9e6',
     },
     icons: 'vanoce',
+    dots: ['stromecek', 'domecek'],
     particles: { type: 'snow', count: 45, size: [1.5, 3.8] },
   },
 
@@ -183,6 +188,7 @@ export const THEMES = {
       'clue-border': '#faa2c1',
     },
     icons: 'priroda',
+    dots: ['srdce', 'kuzlatko'],
     particles: { type: 'petal', count: 22, colors: ['#f783ac', '#faa2c1', '#fcc2d7', '#ffffff'] },
   },
 
@@ -274,6 +280,7 @@ export const THEMES = {
       'clue-border': '#a5d8ff',
     },
     icons: 'more',
+    dots: ['rybka'],
     particles: { type: 'bubble', count: 16 },
   },
 
@@ -303,6 +310,7 @@ export const THEMES = {
       'clue-border': '#b197fc',
     },
     icons: 'vesmir',
+    dots: ['raketa', 'hvezda'],
     particles: { type: 'star', count: 45 },
   },
 
@@ -335,6 +343,7 @@ export const THEMES = {
     },
     // kouzelné jiskry – blikají na místě
     icons: 'zakladni',
+    dots: ['domecek', 'hvezda', 'srdce'],
     particles: { type: 'star', count: 25, colors: ['#fff3bf', '#fcc419', '#ffd6f5', '#ffffff'], size: [1, 2.8] },
   },
 
@@ -425,6 +434,7 @@ export const THEMES = {
     },
     // jemný zlatý třpyt
     icons: 'vesmir',
+    dots: ['hvezda', 'raketa'],
     particles: { type: 'star', count: 30, colors: ['#ffffff', '#ffe8a3', '#fcc419'], size: [0.8, 2.2] },
   },
 
@@ -483,6 +493,7 @@ export const THEMES = {
       'clue-border': '#ffc9c9',
     },
     icons: 'zakladni',
+    dots: ['domecek', 'srdce'],
     particles: null,
   },
 

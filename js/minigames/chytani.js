@@ -3,8 +3,8 @@
 // padají i jiné obrázky; ty se nepočítají, ale ani nic neberou.
 // Při omezení pohybu obrázky nepadají: v klidu se objeví a zase zmizí.
 
-import { pickIcons, iconSvg } from './icons.js?v=20261231';
-import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261231';
+import { pickIcons, iconSvg } from './icons.js?v=20261232';
+import { reducedMotion, buzz, click, fanfare } from './common.js?v=20261232';
 
 export const hint = 'Ťukej na padající obrázky';
 
