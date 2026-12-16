@@ -39,10 +39,10 @@ export const GAME_TYPES = {
   },
   skladacka: {
     name: 'Skládačka',
-    ready: false,
+    ready: true,
     settings: [
       { key: 'pieces', label: 'Počet dílků', kind: 'select', default: 6,
-        options: [[4, '4 (2 × 2)'], [6, '6 (3 × 2)'], [9, '9 (3 × 3)']] },
+        options: [[4, '4 dílky (2 × 2)'], [6, '6 dílků (3 × 2)'], [9, '9 dílků (3 × 3)']] },
     ],
   },
   chytani: {

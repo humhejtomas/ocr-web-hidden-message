@@ -13,9 +13,9 @@
 //
 // Nový motiv = nová položka zde + SVG v themes/. Ruční CSS není potřeba.
 
-import { startParticles } from './particles.js?v=20261228';
+import { startParticles } from './particles.js?v=20261229';
 
-const ASSET_VERSION = '20261228';
+export const ASSET_VERSION = '20261229';
 
 export const THEMES = {
   vanoce: {
@@ -637,7 +637,7 @@ export const THEMES = {
 };
 
 const DEFAULT_BAR = '#1a1816';
-const IMAGE_PATH = /^games\/[a-z0-9-]+\.(jpe?g|png|webp)$/i;
+export const IMAGE_PATH = /^games\/[a-z0-9-]+\.(jpe?g|png|webp)$/i;
 let applied = 0;   // číslo posledního volání – starší načítání ilustrace se zahodí
 
 /**

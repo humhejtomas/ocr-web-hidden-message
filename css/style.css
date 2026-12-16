@@ -586,6 +586,50 @@ body[data-art-motion="wobble"] .theme-art svg {
   .memory-progress span { transition: none; }
 }
 
+/* Skládačka */
+.puzzle { position: relative; width: 100%; }
+.puzzle-board {
+  position: absolute;
+  border-radius: 6px;
+  background: var(--card-edge);
+  box-shadow: 0 0 0 2px var(--card-edge);
+  transition: box-shadow 0.4s;
+}
+.puzzle-ghost { display: block; width: 100%; height: 100%; border-radius: 6px; }
+.puzzle-piece {
+  position: absolute;
+  border-radius: 4px;
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.15s;
+}
+.puzzle-piece.dragging {
+  cursor: grabbing;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+  transition: none;
+}
+.puzzle-piece.placed {
+  outline: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+  transition: left 0.15s, top 0.15s, transform 0.15s;   /* plynulé přichycení */
+}
+.puzzle.done .puzzle-board { box-shadow: 0 0 0 4px var(--ok), 0 0 22px 4px var(--ok); }
+.puzzle.done .puzzle-board,
+.puzzle.done .puzzle-piece { animation: glow 1.2s ease-in-out 2; }
+@keyframes glow {
+  50% { filter: brightness(1.15) saturate(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-piece,
+  .puzzle-piece.placed { transition: none; }
+  .puzzle.done .puzzle-board,
+  .puzzle.done .puzzle-piece { animation: none; }
+}
+
 /* Tajenka s oslavou */
 .secret-screen { position: relative; text-align: center; }
 .confetti {

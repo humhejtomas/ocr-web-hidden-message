@@ -12,16 +12,16 @@
   <h1>Testy porovnávání textu</h1>
   <ul id="out"></ul>
   <script type="module">
-    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261228';
-    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261228';
-    import { THEMES } from './js/themes.js?v=20261228';
-    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261228';
-    import { REPO } from './js/config.js?v=20261228';
-    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261228';
-    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261228';
-    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261228';
-    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261228';
-    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261228';
+    import { parseGameText, matchGame, normalizeName, normChar, markedSecret, compactSecret } from './js/matcher.js?v=20261229';
+    import { loadGame, gameHint, gameSlug, GameNotFoundError } from './js/game-loader.js?v=20261229';
+    import { THEMES } from './js/themes.js?v=20261229';
+    import { parseMarked, buildMarked, marksToSecret, remapMarks, placeSecret, cleanOcrText } from './js/secret.js?v=20261229';
+    import { REPO } from './js/config.js?v=20261229';
+    import { detectPageNumber, detectCoverTitle } from './js/ocr-detect.js?v=20261229';
+    import { GAME_TYPES, BOOK, defaultSettings, checkSettings } from './js/game-types.js?v=20261229';
+    import { validateGame, GameTypeError } from './js/game-loader.js?v=20261229';
+    import { hasMinigame, loadMinigame } from './js/minigames/index.js?v=20261229';
+    import { ICON_SETS, DEFAULT_SET, iconSet, pickIcons, iconSvg } from './js/minigames/icons.js?v=20261229';
 
     // Seznam her: z GitHubu (aby se kontrolovaly i hry přidané přes admin),
     // při výpadku nebo limitu GitHub API záložní seznam.
@@ -391,6 +391,51 @@ ukáže nám ji. Od té doby jsme na půdu chodili každý den a hledali.
         }
         eq(box.querySelectorAll('.found').length, 8, 'nalezené karty:');
         await new Promise(res => setTimeout(res, 2000));
+        eq(done, 1, 'dokončení zavoláno:');
+      } finally {
+        game.stop();
+        box.remove();
+      }
+    });
+
+    await testAsync('skládačka: přetažené dílky se přichytí a zavolá se dokončení', async () => {
+      const mod = await loadMinigame('skladacka');
+      eq([4, 6, 9, 5].map(mod.grid), [[2, 2], [3, 2], [3, 3], [3, 2]], 'mřížka:');
+      eq([mod.snaps(10, 10, 100, 80), mod.snaps(40, 0, 100, 80)], [true, false], 'přichycení:');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:0;top:0;width:320px;opacity:0;';
+      document.body.appendChild(box);
+      let done = 0;
+      const game = mod.start(box, { pieces: 4 }, { id: null }, () => done++, {});
+      try {
+        let pieces = [];
+        for (let i = 0; i < 40 && !(pieces = [...box.querySelectorAll('.puzzle-piece')]).every(p => p.style.width); i++) {
+          await new Promise(res => setTimeout(res, 50));
+        }
+        eq(pieces.length, 4, 'dílků:');
+        assert(pieces.every(p => p.style.width), 'obrázek se nenačetl');
+        const area = box.querySelector('.puzzle');
+        const board = box.querySelector('.puzzle-board').getBoundingClientRect();
+        const fire = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, {
+          pointerId: 5, bubbles: true, cancelable: true, clientX: x, clientY: y }));
+        const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+        // dílky jsou v DOM v pořadí svých míst: 0 1 / 2 3
+        const slot = i => [board.left + ((i % 2) + 0.5) * board.width / 2, board.top + (Math.floor(i / 2) + 0.5) * board.height / 2];
+        // první dílek nejdřív špatně (na místo jiného dílku) – nepřichytí se
+        let [x, y] = center(pieces[0]);
+        fire(pieces[0], 'pointerdown', x, y);
+        fire(area, 'pointermove', ...slot(3));
+        fire(area, 'pointerup', ...slot(3));
+        eq(box.querySelectorAll('.placed').length, 0, 'špatné místo:');
+        pieces.forEach((p, i) => {
+          [x, y] = center(p);
+          fire(p, 'pointerdown', x, y);
+          const [sx, sy] = slot(i);
+          fire(area, 'pointermove', sx + 6, sy - 5);   // kousek vedle – přichytí se samo
+          fire(area, 'pointerup', sx + 6, sy - 5);
+        });
+        eq(box.querySelectorAll('.placed').length, 4, 'přichycené dílky:');
+        await new Promise(res => setTimeout(res, 2300));
         eq(done, 1, 'dokončení zavoláno:');
       } finally {
         game.stop();
