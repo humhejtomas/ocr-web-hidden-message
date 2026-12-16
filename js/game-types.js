@@ -32,7 +32,9 @@ export const GAME_TYPES = {
     name: 'Pexeso',
     ready: true,
     settings: [
-      { key: 'pairs', label: 'Počet dvojic', kind: 'number', default: 6, min: 3, max: 10 },
+      { key: 'pairs', label: 'Počet dvojic', kind: 'select', default: 6,
+        // „3 dvojice (6 karet)“ … „10 dvojic (20 karet)“
+        options: [3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, `${n} ${n < 5 ? 'dvojice' : 'dvojic'} (${2 * n} karet)`]) },
     ],
   },
   skladacka: {
@@ -68,7 +70,8 @@ export function defaultSettings(type) {
 
 /**
  * Zkontroluje nastavení minihry podle popisu typu.
- * Vrací { settings, errors }: chybějící hodnoty doplní výchozími.
+ * Vrací { settings, errors }: chybějící i neplatné hodnoty nahradí výchozími
+ * (hra tak vždy jde spustit); neplatné navíc vypíše do errors pro admin.
  */
 export function checkSettings(type, raw = {}) {
   const errors = [];
@@ -77,11 +80,16 @@ export function checkSettings(type, raw = {}) {
     let v = raw && raw[s.key] !== undefined ? raw[s.key] : s.default;
     if (s.kind === 'number') {
       v = Number(v);
-      if (!Number.isInteger(v) || v < s.min || v > s.max) errors.push(`${s.label}: zadejte celé číslo od ${s.min} do ${s.max}.`);
+      if (!Number.isInteger(v) || v < s.min || v > s.max) {
+        errors.push(`${s.label}: zadejte celé číslo od ${s.min} do ${s.max}.`);
+        v = s.default;
+      }
     } else if (s.kind === 'select') {
       const opt = s.options.find(([o]) => String(o) === String(v));
-      if (!opt) errors.push(`${s.label}: neplatná volba.`);
-      else v = opt[0];
+      if (!opt) {
+        errors.push(`${s.label}: neplatná volba.`);
+        v = s.default;
+      } else v = opt[0];
     } else if (s.kind === 'checkbox') {
       v = v === true || v === 'true';
     }

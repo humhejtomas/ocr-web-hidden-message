@@ -1,14 +1,14 @@
 // Verze v adrese (?v=…) obchází mezipaměť prohlížeče po nasazení nové verze.
 // Při změně kódu zvyšte ve všech importech i v index.html.
-import { matchGame } from './matcher.js?v=20261227';
-import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261227';
-import { applyTheme, THEMES } from './themes.js?v=20261227';
-import { pauseParticles } from './particles.js?v=20261227';
-import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261227';
-import { animateHighlights, stopHighlights } from './highlight.js?v=20261227';
-import { BOOK, checkSettings } from './game-types.js?v=20261227';
-import { loadMinigame } from './minigames/index.js?v=20261227';
-import { celebrate, stopCelebration } from './celebration.js?v=20261227';
+import { matchGame } from './matcher.js?v=20261228';
+import { loadGame, gameHint, GameNotFoundError } from './game-loader.js?v=20261228';
+import { applyTheme, THEMES } from './themes.js?v=20261228';
+import { pauseParticles } from './particles.js?v=20261228';
+import { recognize, releaseWorker, setOcrProgress, loadImage, drawToCanvas } from './ocr.js?v=20261228';
+import { animateHighlights, stopHighlights } from './highlight.js?v=20261228';
+import { BOOK, checkSettings } from './game-types.js?v=20261228';
+import { loadMinigame } from './minigames/index.js?v=20261228';
+import { celebrate, stopCelebration } from './celebration.js?v=20261228';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
