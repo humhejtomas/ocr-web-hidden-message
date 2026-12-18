@@ -1,0 +1,11 @@
+{
+  "title": "Tajemství",
+  "type": "stiraci-los",
+  "secret": "Klíč najdeš schovaný v šatně za WC",
+  "theme": "vanoce",
+  "image": null,
+  "settings": {
+    "cover": "jinovatka",
+    "revealAt": 60
+  }
+}
